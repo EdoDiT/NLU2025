@@ -5,7 +5,7 @@
 from datetime import datetime
 from functools import partial
 import os
-from model import LM_RNN
+from model import LM_LSTM
 import torch
 import numpy as np
 import random
@@ -57,7 +57,7 @@ if __name__ == "__main__":
     vocab_len = len(lang.word2id)
     path = os.path.join(model_dir, 'vanilla_lstm_final_model.pt')
     # To load the model you need to initialize it
-    vanilla_lstm_model = LM_RNN(initial_config['tunable']['emb_size'], initial_config['tunable']['hid_size'], vocab_len, pad_index=lang.word2id["<pad>"]).to(DEVICE)
+    vanilla_lstm_model = LM_LSTM(initial_config['tunable']['emb_size'], initial_config['tunable']['hid_size'], vocab_len, pad_index=lang.word2id["<pad>"]).to(DEVICE)
     # Then you load it
     vanilla_lstm_model.load_state_dict(torch.load(path))
     vanilla_lstm_model.to(DEVICE)
