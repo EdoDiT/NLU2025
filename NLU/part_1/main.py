@@ -19,6 +19,8 @@ if torch.cuda.is_available():
     torch.cuda.manual_seed_all(SEED)
 
 if __name__ == "__main__":
+    script_dir = os.path.dirname(__file__)
+    model_dir = os.path.join(script_dir, 'bin')
     tmp_train_raw = load_data(os.path.join('dataset','ATIS','train.json'))
     test_raw = load_data(os.path.join('dataset','ATIS','test.json'))
     train_raw, dev_raw = train_dev_split(tmp_train_raw, test_raw, portion=0.10)
@@ -106,6 +108,9 @@ if __name__ == "__main__":
     }
 
     dump_log_entry(log, log_file=log_name)
+    os.makedirs(model_dir, exist_ok=True)
+    path = os.path.join(model_dir, 'model_ias_sgd.pt')
+    torch.save(model_ias_sgd_final_model.state_dict(), path)
     model_ias_adam_hyperparams = {
         "fixed": {
             'model_type': 'ModelIAS_Modified',
@@ -178,6 +183,9 @@ if __name__ == "__main__":
         'final_test_intent_acc': model_ias_adam_final_test_intent_acc
     }
     dump_log_entry(log, log_file=log_name)
+    os.makedirs(model_dir, exist_ok=True)
+    path = os.path.join(model_dir, 'model_ias_adam.pt')
+    torch.save(model_ias_adam_final_model.state_dict(), path)
     if (model_ias_sgd_final_dev_f1+model_ias_sgd_final_dev_intent_acc)/2 > (model_ias_adam_final_dev_f1+model_ias_adam_final_dev_intent_acc)/2:
         print("Model IAS Modified SGD outperformed Model IAS Modified Adam on the development set.")
     else:
