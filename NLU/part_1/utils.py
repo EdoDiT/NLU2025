@@ -9,7 +9,7 @@ import torch
 import torch.utils.data as data
 import torch.nn as nn
 
-from NLU.part_1.model import ModelIAS_Modified
+from model import ModelIAS_Modified
 
 DEVICE = 'cuda:0'
 PAD_TOKEN = 0
