@@ -7,8 +7,6 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 from tqdm import tqdm
-import sys
-import os
 from utils import NonMonotonicAvSGD, build_model, build_optimizer, collate_fn, init_weights
 
 

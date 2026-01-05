@@ -3,10 +3,13 @@ from collections import Counter
 from datetime import datetime
 import json
 import os
+from typing import Any
 from sklearn.model_selection import train_test_split
 import torch
 import torch.utils.data as data
 import torch.nn as nn
+
+from NLU.part_1.model import ModelIAS_Modified
 
 DEVICE = 'cuda:0'
 PAD_TOKEN = 0
@@ -196,6 +199,34 @@ def init_weights(mat):
                 torch.nn.init.uniform_(m.weight, -0.01, 0.01)
                 if m.bias != None:
                     m.bias.data.fill_(0.01)
+
+def build_model(lang, config: dict[str, Any]) -> torch.nn.Module:
+    vocab_len = len(lang.word2id)
+    nn_type = config.get('fixed', {}).get('model_type', None)
+    if nn_type == 'ModelIAS_Modified':
+        model = ModelIAS_Modified(
+            hid_size=config['tunable']['hid_size'],
+            out_slot=len(lang.slot2id),
+            out_int=len(lang.intent2id),
+            emb_size=config['tunable']['emb_size'],
+            vocab_len=vocab_len,
+            n_layer=config['tunable'].get('n_layers', 1),
+            pad_index=PAD_TOKEN,
+            dropout_rate=config['tunable'].get('dropout_rate', 0.3)
+        ).to(DEVICE)
+    else:
+        raise ValueError(f"Unknown model type: {nn_type}")
+    return model
+
+def build_optimizer(config, model) -> torch.optim.Optimizer:
+    opt_type = config['fixed'].get('optimizer_type', None)
+    if opt_type == 'SGD':
+        optimizer = torch.optim.SGD(model.parameters(), lr=config['tunable']['lr'])
+    elif opt_type == 'Adam':
+        optimizer = torch.optim.Adam(model.parameters(), lr=config['tunable']['lr'])
+    else:
+        raise ValueError(f"Unknown optimizer type: {opt_type}")
+    return optimizer
 
 def dump_log_entry(log_entry, path= './logs', log_file=None):
     """
