@@ -36,7 +36,7 @@ if __name__ == "__main__":
     test_dataset = IntentsAndSlots(test_raw, lang)
     test_loader = DataLoader(test_dataset, batch_size=64, collate_fn=collate_fn)
     now = datetime.now()
-    log_name = f"log-part-2-{now.year:04d}-{now.month:02d}-{now.day:02d}.jsonl"
+    log_name = f"log-part-1-{now.year:04d}-{now.month:02d}-{now.day:02d}.jsonl"
     # Model IAS Modified with SGD - Part 2.A
     model_ias_sgd_hyperparams = {
         "fixed": {

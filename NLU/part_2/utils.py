@@ -1,6 +1,8 @@
 # Add functions or classes used for data loading and preprocessing
 
+from datetime import datetime
 import json
+import os
 from pathlib import Path
 from typing import Dict, List, Tuple
 
@@ -144,3 +146,30 @@ def compute_slot_f1(
             ref_sents.append(ref_sent)
             hyp_sents.append(hyp_sent)
     return ref_sents, hyp_sents
+
+def dump_log_entry(log_entry, path= './logs', log_file=None):
+    """
+    Append a single log entry to JSONL file
+    
+    Args:
+        log_entry: Dictionary to log
+        log_file: Optional filename (if None, generates timestamp-based name)
+    """
+    # Create base logs directory
+    os.makedirs(path, exist_ok=True)
+
+    # Generate filename if not provided
+    if log_file is None:
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        log_file = f"log-{timestamp}.jsonl"
+    
+    # Ensure .jsonl extension
+    if not log_file.endswith('.jsonl'):
+        log_file += '.jsonl'
+    
+    # Create full file path
+    file_path = os.path.join(path, log_file)
+
+    # Write log entry
+    with open(file_path, 'a') as f:
+        f.write(json.dumps(log_entry) + '\n')

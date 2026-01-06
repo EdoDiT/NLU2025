@@ -2,22 +2,25 @@
 # Please write your fuctions or classes in the functions.py
 
 # Import everything from functions.py file
+from datetime import datetime
 import json
 from pathlib import Path
 from NLU.part_2.utils import AtisJointDataset, build_label_maps, load_atis_json
 from transformers import BertTokenizerFast, get_linear_schedule_with_warmup
 from torch.utils.data import DataLoader, random_split
 from torch.optim import AdamW
-import torch.nn as nn
 from functions import *
+from utils import *
 
 if __name__ == "__main__":
+    now = datetime.now()
+    log_name = f"log-part-1-{now.year:04d}-{now.month:02d}-{now.day:02d}.jsonl"
     device = 'cuda:0'
     MODEL_NAME = "bert-base-uncased"  # switch to "bert-large-uncased" to try BERT-large
     SEED = 42
     MAX_LEN = 50
-    BATCH_SIZE = 64  # 64–128 depending on GPU memory
-    EPOCHS = 10      # paper searches [1, 5, 10, 20, 30, 40]
+    BATCH_SIZE = 128
+    EPOCHS = 40      # paper searches [1, 5, 10, 20, 30, 40]
     LR = 5e-5
     WARMUP_RATIO = 0.1
     DROPOUT = 0.1
@@ -77,8 +80,7 @@ if __name__ == "__main__":
 
     test_metrics = evaluate(model, test_loader, id2slot, id2intent)
     torch.save(model.state_dict(), "NLU_part_2_best_model.pth")
-    with open("NLU_part_2_test_metrics.json", "w") as f:
-        json.dump(test_metrics, f, indent=4)
+    dump_log_entry(test_metrics, log_file=log_name)
     print("\n=== Test Results (best dev slot F1 checkpoint) ===")
     print(f"Intent accuracy: {test_metrics['intent_acc']*100:.2f}%")
     print(f"Slot F1 (CoNLL): {test_metrics['slot_f1']*100:.2f}%")
