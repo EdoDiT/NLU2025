@@ -5,7 +5,7 @@
 from datetime import datetime
 import json
 from pathlib import Path
-from NLU.part_2.utils import AtisJointDataset, build_label_maps, load_atis_json
+from utils import AtisJointDataset, build_label_maps, load_atis_json
 from transformers import BertTokenizerFast, get_linear_schedule_with_warmup
 from torch.utils.data import DataLoader, random_split
 from torch.optim import AdamW

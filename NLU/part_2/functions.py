@@ -4,8 +4,8 @@ import torch
 from torch.utils.data import DataLoader
 import torch.nn as nn
 
-from NLU.part_2.model import JointBERT
-from NLU.part_2.utils import compute_slot_f1
+from model import JointBERT
+from utils import compute_slot_f1
 from conll import evaluate as conll_evaluate
 
 
