@@ -24,7 +24,7 @@ if __name__ == "__main__":
     #Wrtite the code to load the datasets and to run your functions
     # Print the results
     script_dir = os.path.dirname(__file__)
-    model_dir = os.path.join(script_dir, 'model_bin')
+    model_dir = os.path.join(script_dir, 'bin')
     log_dir = os.path.join(script_dir, 'logs')
     train_raw = read_file(os.path.join(script_dir, "dataset/PennTreeBank/ptb.train.txt"))
     dev_raw = read_file(os.path.join(script_dir, "dataset/PennTreeBank/ptb.valid.txt"))
