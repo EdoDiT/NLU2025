@@ -9,7 +9,7 @@ from torch.utils.data import DataLoader
 from torch.utils.data import Dataset
 import torch.nn as nn
 
-from utils import PAD_TOKEN, Lang, build_model_factory, optimizer_factory, collate_fn, config_to_key, init_weights
+from utils import PAD_TOKEN, Lang, nn_model_factory, optimizer_factory, collate_fn, config_to_key, init_weights
 
 
 def train_loop(
@@ -158,7 +158,7 @@ def evaluate_config(
     
     for x in tqdm(range(0, runs)):
         # Create model using the config
-        model = build_model_factory(lang, config)
+        model = nn_model_factory(lang, config)
         model.apply(init_weights)
 
         optimizer = optimizer_factory(config, model)

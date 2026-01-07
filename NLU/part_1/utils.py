@@ -317,7 +317,7 @@ def init_weights(
                     m.bias.data.fill_(0.01)
 
 
-def build_model_factory(
+def nn_model_factory(
         lang: Lang,
         config: dict[str, Any]
         ) -> torch.nn.Module:

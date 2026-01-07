@@ -7,6 +7,8 @@ from torch.optim import AdamW
 from functions import *
 from utils import *
 
+INFERENCE_ONLY = False
+
 if __name__ == "__main__":
     # Set up logs and environment
     now = datetime.now()
@@ -69,17 +71,34 @@ if __name__ == "__main__":
         num_warmup_steps,
         num_training_steps
         )
-    best_state, train_log = train_loop(
-        model=model,
-        train_loader=train_loader,
-        dev_loader=dev_loader,
-        optimizer=optimizer,
-        scheduler=scheduler,
-        device=device,
-        EPOCHS=EPOCHS,
-        id2slot=id2slot,
-        train_log=[]
-        )
+    if not INFERENCE_ONLY:
+        best_state, train_log = train_loop(
+            model=model,
+            train_loader=train_loader,
+            dev_loader=dev_loader,
+            optimizer=optimizer,
+            scheduler=scheduler,
+            device=device,
+            EPOCHS=EPOCHS,
+            id2slot=id2slot,
+            train_log=[]
+            )
+    else:
+        print("Running inference only mode...")
+        # Load model from bin folder
+        script_dir = Path(__file__).parent
+        bin_dir = script_dir / 'bin'
+        model_path = bin_dir / 'NLU_part_2_best_model.pth'
+        
+        if model_path.exists():
+            print(f"Loading model from {model_path}")
+            best_state = torch.load(model_path, map_location=device)
+            train_log = []
+            print("Model loaded successfully")
+        else:
+            print(f"Warning: Model file not found at {model_path}")
+            best_state = None
+            train_log = []
 
     # Load best and test
     if best_state is not None:
