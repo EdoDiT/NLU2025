@@ -69,9 +69,8 @@ if __name__ == "__main__":
     num_training_steps = EPOCHS * len(train_loader)
     num_warmup_steps = int(WARMUP_RATIO * num_training_steps)
     scheduler = get_linear_schedule_with_warmup(optimizer, num_warmup_steps, num_training_steps)
-
-    best_state = train_loop(
-            model, train_loader, dev_loader, optimizer, scheduler, device, EPOCHS, id2slot, id2intent
+    best_state, train_log = train_loop(
+            model, train_loader, dev_loader, optimizer, scheduler, device, EPOCHS, id2slot, id2intent, train_log=[]
         )
 
     # Load best and test
@@ -80,7 +79,11 @@ if __name__ == "__main__":
 
     test_metrics = evaluate(model, test_loader, id2slot, id2intent)
     torch.save(model.state_dict(), "NLU_part_2_best_model.pth")
-    dump_log_entry(test_metrics, log_file=log_name)
+    logs = {
+        "train_log": train_log,
+        "test_metrics": test_metrics
+    }
+    dump_log_entry(logs, log_file=log_name)
     print("\n=== Test Results (best dev slot F1 checkpoint) ===")
     print(f"Intent accuracy: {test_metrics['intent_acc']*100:.2f}%")
     print(f"Slot F1 (CoNLL): {test_metrics['slot_f1']*100:.2f}%")

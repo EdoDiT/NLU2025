@@ -91,7 +91,7 @@ def eval_loop(model: JointBERT, train_loader: DataLoader, dev_loader: DataLoader
     return model
 
 def train_loop(
-    model, train_loader, dev_loader, optimizer, scheduler, device, EPOCHS, id2slot, id2intent
+    model, train_loader, dev_loader, optimizer, scheduler, device, EPOCHS, id2slot, id2intent, train_log=[]
 ):
     best_dev_score = -1.0
     best_state = None
@@ -121,9 +121,16 @@ def train_loop(
               f"dev_intent_acc={dev_metrics['intent_acc']*100:.2f}% | dev_slot_f1={dev_metrics['slot_f1']*100:.2f}%")
         
         current_score = (dev_metrics['slot_f1'] + dev_metrics['intent_acc']) / 2
+        train_log.append({
+            "epoch": epoch,
+            "train_loss": running_loss / len(train_loader),
+            "dev_intent_acc": dev_metrics['intent_acc'],
+            "dev_slot_f1": dev_metrics['slot_f1'],
+            "combined_score": current_score
+        })
         if current_score > best_dev_score:
             best_dev_score = current_score
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
             print(f"  -> New best model saved with combined score: {best_dev_score:.4f}")
 
-    return best_state
+    return best_state, train_log
