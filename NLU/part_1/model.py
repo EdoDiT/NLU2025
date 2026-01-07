@@ -1,3 +1,4 @@
+from typing import Tuple
 import torch
 import torch.nn as nn
 from torch.nn.utils.rnn import pack_padded_sequence, pad_packed_sequence
@@ -5,7 +6,29 @@ from torch.nn.utils.rnn import pack_padded_sequence, pad_packed_sequence
 class ModelIAS_Modified(nn.Module):
     '''Model for intents and slots with bidirectionality and dropout'''
 
-    def __init__(self, hid_size, out_slot, out_int, emb_size, vocab_len, n_layer=1, pad_index=0, dropout_rate=0.3):
+    def __init__(
+            self,
+            hid_size: int,
+            out_slot: int,
+            out_int: int,
+            emb_size: int,
+            vocab_len: int, 
+            n_layer: int = 1,
+            pad_index: int = 0,
+            dropout_rate: float = 0.3
+            ) -> None:
+        """
+        Initializes the ModelIAS_Modified with bidirectional LSTM and dropout.
+        Args:
+            hid_size: Hidden size of the LSTM.
+            out_slot: Number of slot classes.
+            out_int: Number of intent classes.
+            emb_size: Size of the word embeddings.
+            vocab_len: Size of the vocabulary.
+            n_layer: Number of LSTM layers.
+            pad_index: Index used for padding in the embeddings.
+            dropout_rate: Dropout rate to apply after embeddings and LSTM layers.
+        """
         super(ModelIAS_Modified, self).__init__()
         
         self.embedding = nn.Embedding(vocab_len, emb_size, padding_idx=pad_index)
@@ -20,7 +43,20 @@ class ModelIAS_Modified(nn.Module):
         # Dropout layer with configurable rate
         self.dropout = nn.Dropout(dropout_rate)
         
-    def forward(self, utterance, seq_lengths):
+    def forward(
+            self, 
+        utterance: torch.Tensor,
+        seq_lengths: torch.Tensor
+        ) -> Tuple[torch.Tensor, torch.Tensor]:
+        """
+        Embeds utterances, encodes them with a bidirectional LSTM, and predicts slots and intents.
+        Args:
+            utterance: Tensor of shape (batch_size, seq_len) containing word indices.
+            seq_lengths: Tensor of shape (batch_size,) containing the lengths of each utterance.
+        Returns:
+            slots: Tensor of shape (batch_size, out_slot, seq_len) containing slot logits.
+            intent: Tensor of shape (batch_size, out_int) containing intent logits.
+        """
         # utterance.size() = batch_size X seq_len
         utt_emb = self.embedding(utterance) # utt_emb.size() = batch_size X seq_len X emb_size
         

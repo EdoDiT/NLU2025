@@ -1,9 +1,4 @@
-# This file is used to run your functions and print the results
-# Please write your fuctions or classes in the functions.py
-
-# Import everything from functions.py file
 from datetime import datetime
-import json
 from pathlib import Path
 from utils import AtisJointDataset, build_label_maps, load_atis_json
 from transformers import BertTokenizerFast, get_linear_schedule_with_warmup
@@ -13,14 +8,15 @@ from functions import *
 from utils import *
 
 if __name__ == "__main__":
+    # Set up logs and environment
     now = datetime.now()
     log_name = f"log-part-1-{now.year:04d}-{now.month:02d}-{now.day:02d}.jsonl"
     device = 'cuda:0'
-    MODEL_NAME = "bert-base-uncased"  # switch to "bert-large-uncased" to try BERT-large
+    MODEL_NAME = "bert-base-uncased"
     SEED = 42
     MAX_LEN = 50
     BATCH_SIZE = 128
-    EPOCHS = 40      # paper searches [1, 5, 10, 20, 30, 40]
+    EPOCHS = 40
     LR = 5e-5
     WARMUP_RATIO = 0.1
     DROPOUT = 0.1
@@ -68,16 +64,28 @@ if __name__ == "__main__":
     optimizer = AdamW(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
     num_training_steps = EPOCHS * len(train_loader)
     num_warmup_steps = int(WARMUP_RATIO * num_training_steps)
-    scheduler = get_linear_schedule_with_warmup(optimizer, num_warmup_steps, num_training_steps)
+    scheduler = get_linear_schedule_with_warmup(
+        optimizer,
+        num_warmup_steps,
+        num_training_steps
+        )
     best_state, train_log = train_loop(
-            model, train_loader, dev_loader, optimizer, scheduler, device, EPOCHS, id2slot, id2intent, train_log=[]
+        model=model,
+        train_loader=train_loader,
+        dev_loader=dev_loader,
+        optimizer=optimizer,
+        scheduler=scheduler,
+        device=device,
+        EPOCHS=EPOCHS,
+        id2slot=id2slot,
+        train_log=[]
         )
 
     # Load best and test
     if best_state is not None:
         model.load_state_dict(best_state)
 
-    test_metrics = evaluate(model, test_loader, id2slot, id2intent)
+    test_metrics = evaluate(model, test_loader, id2slot)
     torch.save(model.state_dict(), "NLU_part_2_best_model.pth")
     logs = {
         "train_log": train_log,

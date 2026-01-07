@@ -1,7 +1,3 @@
-# This file is used to run your functions and print the results
-# Please write your fuctions or classes in the functions.py
-
-# Import everything from functions.py file
 from datetime import datetime
 from functools import partial
 import copy
@@ -10,7 +6,8 @@ from torch.utils.data import DataLoader
 import torch
 import numpy as np
 import random
-from utils import DEVICE, Lang, PennTreeBank, collate_fn, get_vocab, read_file, eval_loop, dump_log_entry
+
+from utils import DEVICE, Lang, PennTreeBank, collate_fn, get_vocab, read_file, dump_log_entry
 from functions import *
 
 
@@ -23,11 +20,13 @@ if torch.cuda.is_available():
 
 
 if __name__ == "__main__":
-    #Wrtite the code to load the datasets and to run your functions
-    # Print the results
+    # Set up logs and environment
     script_dir = os.path.dirname(__file__)
-    model_dir = os.path.join(script_dir, 'model_bin')
+    model_dir = os.path.join(script_dir, 'bin')
     log_dir = os.path.join(script_dir, 'logs')
+    now = datetime.now()
+    log_name = f"log-{now.year:04d}-{now.month:02d}-{now.day:02d}.jsonl"
+    # Set up data
     train_raw = read_file(os.path.join(script_dir, "dataset/PennTreeBank/ptb.train.txt"))
     dev_raw = read_file(os.path.join(script_dir, "dataset/PennTreeBank/ptb.valid.txt"))
     test_raw = read_file(os.path.join(script_dir, "dataset/PennTreeBank/ptb.test.txt"))
@@ -36,12 +35,22 @@ if __name__ == "__main__":
     train_dataset = PennTreeBank(train_raw, lang)
     dev_dataset = PennTreeBank(dev_raw, lang)
     test_dataset = PennTreeBank(test_raw, lang)
+    # Set up criteria and data loaders
     criterion_train = torch.nn.CrossEntropyLoss(ignore_index=lang.word2id["<pad>"])
-    criterion_eval = torch.nn.CrossEntropyLoss(ignore_index=lang.word2id["<pad>"], reduction='sum')
-    test_loader = DataLoader(test_dataset, batch_size=128, collate_fn=partial(collate_fn, pad_token=lang.word2id["<pad>"]))
-    now = datetime.now()
-    log_name = f"log-{now.year:04d}-{now.month:02d}-{now.day:02d}.jsonl"
+    criterion_eval = torch.nn.CrossEntropyLoss(
+        ignore_index=lang.word2id["<pad>"],
+        reduction='sum'
+        )
+    test_loader = DataLoader(
+        test_dataset,
+        batch_size=128,
+        collate_fn=partial(collate_fn, pad_token=lang.word2id["<pad>"])
+        )
+    # Hyperparameter searches
+    # --------------------------------------------------------------
     # Vanilla RNN
+    # --------------------------------------------------------------
+    # Possible values hyperparameters can take
     vanilla_rnn_hyperparams = {
         "fixed": {
             'model_type': 'RNN',
@@ -86,8 +95,13 @@ if __name__ == "__main__":
         initial_config=vanilla_rnn_initial_config
         )
     vanilla_rnn_final_model.to(DEVICE)
-    vanilla_rnn_final_test_ppl, _ = eval_loop(test_loader, criterion_eval, vanilla_rnn_final_model)
+    # Evaluate on test set
+    vanilla_rnn_final_test_ppl, _ = eval_loop(
+        test_loader, criterion_eval,
+        vanilla_rnn_final_model
+        )
     print('Vanilla RNN Test ppl: ', vanilla_rnn_final_test_ppl)
+    # Log results
     log = {
         'name': 'Vanilla RNN',
         'desc': 'A simple RNN model with basic hyperparameters',
@@ -102,7 +116,9 @@ if __name__ == "__main__":
     os.makedirs(model_dir, exist_ok=True)
     path = os.path.join(model_dir, 'vanilla_rnn.pt')
     torch.save(vanilla_rnn_final_model.state_dict(), path)
+    # --------------------------------------------------------------
     # Vanilla LSTM
+    # --------------------------------------------------------------
     vanilla_lstm_hyperparams = copy.deepcopy(vanilla_rnn_hyperparams)
     vanilla_lstm_hyperparams['fixed']['model_type'] = 'LSTM'
     vanilla_lstm_initial_config = {
@@ -134,8 +150,13 @@ if __name__ == "__main__":
          initial_config=vanilla_lstm_initial_config
          )
     vanilla_lstm_final_model.to(DEVICE)
-    vanilla_lstm_final_test_ppl, _ = eval_loop(test_loader, criterion_eval, vanilla_lstm_final_model)
+    # Evaluate on test set
+    vanilla_lstm_final_test_ppl, _ = eval_loop(
+        test_loader, criterion_eval,
+        vanilla_lstm_final_model
+        )
     print('Vanilla LSTM Test ppl: ', vanilla_lstm_final_test_ppl)
+    # Log results
     log = {
         'name': 'Vanilla LSTM',
         'desc': 'A simple LSTM model with basic hyperparameters',
@@ -149,7 +170,9 @@ if __name__ == "__main__":
     dump_log_entry(log_entry=log, path=log_dir, log_file=log_name)
     path = os.path.join(model_dir, 'vanilla_lstm.pt')
     torch.save(vanilla_lstm_final_model.state_dict(), path)
+    # --------------------------------------------------------------
     # Dropout model
+    # --------------------------------------------------------------
     dropout_model_initial_config = {
         "fixed": {
             "model_type": "LSTM",
@@ -165,6 +188,7 @@ if __name__ == "__main__":
             "n_layers": 1
         }
     }
+    # Add dropout to the best vanilla model
     if vanilla_lstm_final_dev_ppl < vanilla_rnn_final_dev_ppl:
         print("Vanilla LSTM outperformed Vanilla RNN")
         dropout_model_initial_config['fixed']['model_type'] = 'LSTM'
@@ -190,8 +214,13 @@ if __name__ == "__main__":
          initial_config=dropout_model_initial_config
          )
     dropout_final_model.to(DEVICE)
-    dropout_final_test_ppl, _ = eval_loop(test_loader, criterion_eval, dropout_final_model)
+    # Evaluate on test set
+    dropout_final_test_ppl, _ = eval_loop(
+        test_loader, criterion_eval,
+        dropout_final_model
+        )
     print('Dropout Model Test ppl: ', dropout_final_test_ppl)
+    # Log results
     log = {
         'name': 'Dropout Model',
         'desc': 'Previous best model with dropout regularization',
@@ -205,8 +234,14 @@ if __name__ == "__main__":
     dump_log_entry(log_entry=log, path=log_dir, log_file=log_name)
     path = os.path.join(model_dir, 'dropout_model.pt')
     torch.save(dropout_final_model.state_dict(), path)
+    # --------------------------------------------------------------
     # AdamW model
-    if dropout_final_dev_ppl < vanilla_rnn_final_dev_ppl and dropout_final_dev_ppl < vanilla_lstm_final_dev_ppl and (dropout_final_config['tunable']['emb_dropout'] > 0.0 or dropout_final_config['tunable']['out_dropout'] > 0.0):
+    # --------------------------------------------------------------
+    # Decide whether to use dropout model or vanilla model as base
+    if dropout_final_dev_ppl < vanilla_rnn_final_dev_ppl and \
+        dropout_final_dev_ppl < vanilla_lstm_final_dev_ppl and \
+        (dropout_final_config['tunable']['emb_dropout'] > 0.0 or\
+          dropout_final_config['tunable']['out_dropout'] > 0.0):
         print("Dropout improved performance")
         optimizer_model_initial_config = {
         "fixed": {
@@ -227,10 +262,14 @@ if __name__ == "__main__":
         optimizer_model_hyperparameters = copy.deepcopy(dropout_model_hyperparameters)
     else:
         print("Dropout did not improve performance")
-        optimizer_model_initial_config = copy.deepcopy(vanilla_lstm_final_config) if vanilla_lstm_final_dev_ppl < vanilla_rnn_final_dev_ppl else copy.deepcopy(vanilla_rnn_final_config)
+        # Choose best vanilla model
+        optimizer_model_initial_config = copy.deepcopy(vanilla_lstm_final_config) if \
+            vanilla_lstm_final_dev_ppl < vanilla_rnn_final_dev_ppl else\
+                copy.deepcopy(vanilla_rnn_final_config)
         optimizer_model_hyperparameters = copy.deepcopy(dropout_model_hyperparameters)
         optimizer_model_hyperparameters['tunable'].pop('emb_dropout', None)
         optimizer_model_hyperparameters['tunable'].pop('out_dropout', None)
+    # Set AdamW as optimizer and add weight decay hyperparameter
     optimizer_model_hyperparameters['fixed']['optimizer_type'] = 'AdamW'
     optimizer_model_initial_config['fixed']['optimizer_type'] = 'AdamW'
     optimizer_model_hyperparameters['tunable']['lr'] = [0.0001, 0.0003, 0.001, 0.003, 0.01]
@@ -252,8 +291,10 @@ if __name__ == "__main__":
          initial_config=optimizer_model_initial_config
          )
     optimizer_final_model.to(DEVICE)
+    # Evaluate on test set
     optimizer_final_test_ppl, _ = eval_loop(test_loader, criterion_eval, optimizer_final_model)
     print('Optimizer Model Test ppl: ', optimizer_final_test_ppl)
+    # Log results
     log = {
         'name': 'Optimizer Model',
         'desc': 'Previous best model with Adam optimizer',
@@ -267,7 +308,9 @@ if __name__ == "__main__":
     dump_log_entry(log_entry=log, path=log_dir, log_file=log_name)
     path = os.path.join(model_dir, 'adamw_model.pt')
     torch.save(optimizer_final_model.state_dict(), path)
+    # --------------------------------------------------------------
     # Comparisons
+    # --------------------------------------------------------------
     best_ppl = min(optimizer_final_dev_ppl, dropout_final_dev_ppl, vanilla_rnn_final_dev_ppl, vanilla_lstm_final_dev_ppl)
     log = {
         'name': 'Best Model',

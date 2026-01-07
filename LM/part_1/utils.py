@@ -1,27 +1,61 @@
-# Add functions or classes used for data loading and preprocessing
-# Loading the corpus 
-
 from datetime import datetime
 import json
 import os
-from typing import Any
+from typing import Any, Dict, List, Tuple, Union
 import torch
 import torch.utils.data as data
-import math
 
 from model import LM_LSTM, LM_RNN
 
-DEVICE = 'cuda:0' # it can be changed with 'cpu' if you do not have a gpu
 
-def read_file(path, eos_token="<eos>"):
+DEVICE = 'cuda:0'
+# it can be changed with 'cpu' if you do not have a gpu.
+# Set hardcoded, since Azure Vm kept silently breaking down,
+# and losing cuda support.
+
+
+def config_to_key(config: Dict[str, Dict[str, Any]]) -> Tuple[Tuple[str, Any], ...]:
+    """
+    Convert config dict to a hashable tuple for caching
+    Args:
+        config: Hyperparameter configuration dictionary.
+    Returns:
+        A tuple representing the configuration to use as a cache key."""
+    return tuple(sorted(config['tunable'].items()))
+
+
+def read_file(
+        path: str,
+        eos_token: str = "<eos>"
+        ) -> List[str]:
+    """
+    Reads a text file and appends an end-of-sequence token to each line.
+    Args:
+        path (str): Path to the text file.
+        eos_token (str, optional): End-of-sequence token to append. Defaults to "<eos>".
+    Returns:
+        List[str]: List of lines with appended end-of-sequence tokens.
+    """
     output = []
     with open(path, "r") as f:
         for line in f.readlines():
             output.append(line.strip() + " " + eos_token)
     return output
 
-# Vocab with tokens to ids
-def get_vocab(corpus, special_tokens=[]):
+
+def get_vocab(
+        corpus: List[str],
+        special_tokens: List[str] = []
+        ) -> Dict[str, int]:
+    """
+    Builds a vocabulary mapping from tokens to unique integer IDs.
+    Args:
+        corpus (List[str]): List of sentences in the corpus.
+        special_tokens (List[str], optional): List of special tokens to include in the vocabulary.
+            Defaults to [].
+    Returns:
+        Dict[str, int]: Dictionary mapping tokens to their unique integer IDs.
+    """
     output = {}
     i = 0 
     for st in special_tokens:
@@ -34,11 +68,37 @@ def get_vocab(corpus, special_tokens=[]):
                 i += 1
     return output
 
+
 class Lang():
-    def __init__(self, corpus, special_tokens=[]):
+    """
+    Language class to handle vocabulary mapping
+    """
+    def __init__(self,
+                 corpus: List[str],
+                 special_tokens: List[str] = []
+                 ) -> None:
+        """Initialize the Lang class with a corpus and optional special tokens.
+        Args:
+            corpus (List[str]): List of sentences in the corpus.
+            special_tokens (List[str], optional): List of special tokens to include in the vocabulary.
+                Defaults to [].
+        """
         self.word2id = self.get_vocab(corpus, special_tokens)
         self.id2word = {v:k for k, v in self.word2id.items()}
-    def get_vocab(self, corpus, special_tokens=[]):
+
+    def get_vocab(self,
+                  corpus: List[str],
+                  special_tokens: List[str] = []
+                  ) -> Dict[str, int]:
+        """
+        Builds a vocabulary mapping from tokens to unique integer IDs.
+        Args:
+            corpus (List[str]): List of sentences in the corpus.
+            special_tokens (List[str], optional): List of special tokens to include in the vocabulary.
+                Defaults to [].
+        Returns:
+            Dict[str, int]: Dictionary mapping tokens to their unique integer IDs.
+        """
         output = {}
         i = 0 
         for st in special_tokens:
@@ -50,25 +110,52 @@ class Lang():
                     output[w] = i
                     i += 1
         return output
-    
+
+
 class PennTreeBank (data.Dataset):
-    # Mandatory methods are __init__, __len__ and __getitem__
-    def __init__(self, corpus, lang):
+    """
+    Penn Tree Bank Dataset for Language Modeling
+    """
+    def __init__(self,
+                 corpus: List[str],
+                 lang: Lang
+                 ) -> None:
+        """
+        Initialize the PennTreeBank dataset with source-target pairs.
+        Args:
+            corpus (List[str]): List of sentences in the corpus.
+            lang (Lang): Language object containing vocabulary mapping.
+        """
         self.source = []
         self.target = []
         
         for sentence in corpus:
-            self.source.append(sentence.split()[0:-1]) # We get from the first token till the second-last token
-            self.target.append(sentence.split()[1:]) # We get from the second token till the last token
-            # See example in section 6.2
+            self.source.append(sentence.split()[0:-1])
+            # We get from the first token till the second-last token
+            self.target.append(sentence.split()[1:])
+            # We get from the second token till the last token
         
         self.source_ids = self.mapping_seq(self.source, lang)
         self.target_ids = self.mapping_seq(self.target, lang)
 
     def __len__(self):
+        """
+        Returns the number of samples in the dataset.
+        Returns:
+            int: Number of samples in the dataset.
+        """
         return len(self.source)
 
-    def __getitem__(self, idx):
+    def __getitem__(self,
+                    idx: int
+                    ) -> Dict[str, torch.Tensor]:
+        """
+        Retrieve a sample from the dataset by index.
+        Args:
+            idx (int): Index of the sample to retrieve.
+        Returns:
+            Dict[str, torch.Tensor]: Dictionary containing source and target tensors.
+        """
         src= torch.LongTensor(self.source_ids[idx])
         trg = torch.LongTensor(self.target_ids[idx])
         sample = {'source': src, 'target': trg}
@@ -76,7 +163,18 @@ class PennTreeBank (data.Dataset):
     
     # Auxiliary methods
     
-    def mapping_seq(self, data, lang): # Map sequences of tokens to corresponding computed in Lang class
+    def mapping_seq(self,
+                    data: List[List[str]],
+                    lang: Lang
+                    ) -> List[List[int]]:
+        """
+        Map sequences of tokens to corresponding computed in Lang class.
+        Args:
+            data (List[List[str]]): List of token sequences.
+            lang (Lang): Language object containing vocabulary mapping.
+        Returns:
+            List[List[int]]: List of sequences mapped to their corresponding token IDs.
+        """
         res = []
         for seq in data:
             tmp_seq = []
@@ -85,16 +183,37 @@ class PennTreeBank (data.Dataset):
                     tmp_seq.append(lang.word2id[x])
                 else:
                     print('OOV found!')
-                    print('You have to deal with that') # PennTreeBank doesn't have OOV but "Trust is good, control is better!"
+                    print('You have to deal with that')
+                    # PennTreeBank doesn't have OOV but "Trust is good, control is better!"
                     break
             res.append(tmp_seq)
         return res
-    
-def collate_fn(data, pad_token):
-    def merge(sequences):
-        '''
+
+
+def collate_fn(
+        data: List[Dict[str, torch.Tensor]],
+        pad_token: int
+        ) -> Dict[str, torch.Tensor]:
+    """
+    Custom collate function to pad sequences in a batch.
+    Args:
+        data (List[Dict[str, torch.Tensor]]): List of samples from the dataset.
+        pad_token (int): Token ID used for padding.
+    Returns:
+        Dict[str, torch.Tensor]: Dictionary containing padded source and target tensors,
+            along with the number of tokens in the batch.
+    """
+    def merge(
+            sequences: List[torch.Tensor]
+            ) -> tuple[torch.Tensor, List[int]]:
+        """
+        Pad sequences to the maximum length in the batch.
         merge from batch * sent_len to batch * max_len 
-        '''
+        Args:
+            sequences (List[torch.Tensor]): List of sequences to pad.
+        Returns:
+            tuple[torch.Tensor, List[int]]: Padded sequences and their original lengths.
+        """
         lengths = [len(seq) for seq in sequences]
         max_len = 1 if max(lengths)==0 else max(lengths)
         # Pad token is zero in our case
@@ -122,42 +241,16 @@ def collate_fn(data, pad_token):
     new_item["number_tokens"] = sum(lengths)
     return new_item
 
-def train_loop(data, optimizer, criterion, model, clip=5):
-    model.train()
-    loss_array = []
-    number_of_tokens = []
-    
-    for sample in data:
-        optimizer.zero_grad() # Zeroing the gradient
-        output = model(sample['source'])
-        loss = criterion(output, sample['target'])
-        loss_array.append(loss.item() * sample["number_tokens"])
-        number_of_tokens.append(sample["number_tokens"])
-        loss.backward() # Compute the gradient, deleting the computational graph
-        # clip the gradient to avoid exploding gradients
-        torch.nn.utils.clip_grad_norm_(model.parameters(), clip)  
-        optimizer.step() # Update the weights
-        
-    return sum(loss_array)/sum(number_of_tokens)
 
-def eval_loop(data, eval_criterion, model):
-    model.eval()
-    loss_to_return = []
-    loss_array = []
-    number_of_tokens = []
-    # softmax = nn.Softmax(dim=1) # Use Softmax if you need the actual probability
-    with torch.no_grad(): # It used to avoid the creation of computational graph
-        for sample in data:
-            output = model(sample['source'])
-            loss = eval_criterion(output, sample['target'])
-            loss_array.append(loss.item())
-            number_of_tokens.append(sample["number_tokens"])
-            
-    ppl = math.exp(sum(loss_array) / sum(number_of_tokens))
-    loss_to_return = sum(loss_array) / sum(number_of_tokens)
-    return ppl, loss_to_return
-
-def init_weights(mat):
+def init_weights(
+        mat: torch.nn.Module
+        ) -> None:
+    """
+    Initialize weights of the model using Xavier uniform for input-hidden weights,
+    orthogonal for hidden-hidden weights, and uniform for linear layers.
+    Args:
+        mat (torch.nn.Module): Model whose weights need to be initialized.
+    """
     for m in mat.modules():
         if type(m) in [torch.nn.GRU, torch.nn.LSTM, torch.nn.RNN]:
             for name, param in m.named_parameters():
@@ -177,7 +270,19 @@ def init_weights(mat):
                 if m.bias != None:
                     m.bias.data.fill_(0.01)
 
-def build_model(lang, config: dict[str, Any]) -> torch.nn.Module:
+
+def nn_model_factory(
+        lang: Lang,
+        config: dict[str, Any]
+        ) -> torch.nn.Module:
+    """
+    Build model based on configuration
+    Args:
+        lang (Lang): Language object containing vocabulary mapping.
+        config (dict): Configuration dictionary
+    Returns:
+        torch.nn.Module: Configured model
+    """
     vocab_len = len(lang.word2id)
     nn_type = config.get('fixed', {}).get('model_type', None)
     if nn_type == 'RNN':
@@ -207,7 +312,18 @@ def build_model(lang, config: dict[str, Any]) -> torch.nn.Module:
         raise ValueError(f"Unknown model type: {nn_type}")
     return model
 
-def build_optimizer(config, model) -> torch.optim.Optimizer:
+def optimizer_factory(
+        config: dict[str, Any],
+        model: torch.nn.Module
+        ) -> torch.optim.Optimizer:
+    """
+    Build optimizer based on configuration
+    Args:
+        config (dict): Configuration dictionary
+        model (torch.nn.Module): Model to optimize
+    Returns:
+        torch.optim.Optimizer: Configured optimizer
+    """
     opt_type = config['fixed'].get('optimizer_type', None)
     if opt_type == 'SGD':
         optimizer = torch.optim.SGD(model.parameters(), lr=config['tunable']['lr'])
@@ -217,7 +333,11 @@ def build_optimizer(config, model) -> torch.optim.Optimizer:
         raise ValueError(f"Unknown optimizer type: {opt_type}")
     return optimizer
 
-def dump_log_entry(log_entry, path= './logs', log_file=None):
+def dump_log_entry(
+        log_entry: Dict[str, Any],
+        path: str = './logs',
+        log_file: Union[str, None] = None
+        ) -> None:
     """
     Append a single log entry to JSONL file
     

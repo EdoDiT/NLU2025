@@ -1,3 +1,1285 @@
-{"name": "Weight Tying LSTM", "desc": "A LSTM model with weight tying", "search_space": {}, "initial_config": {}, "steps": [], "final_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true}}, "final_dev_ppl": 119.26068247881727, "final_test_ppl": 116.99047440501595}
-{"name": "Variational Dropout LSTM", "desc": "A LSTM model with variational dropout", "search_space": {"tunable": {"var_dropout_rate": [0.1, 0.2, 0.3, 0.5]}}, "initial_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.1, "variational_dropout": true}}, "steps": [{"step": 0, "initial_step_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.1, "variational_dropout": true}}, "explored_configs": [{"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.2, "variational_dropout": true}}, "ppl": 107.30949321452235}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.1, "variational_dropout": true}}, "ppl": 111.79365111331433}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.3, "variational_dropout": true}}, "ppl": 104.38398168404579}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.2, "variational_dropout": true}}, "ppl": 107.30949321452235}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true}}, "ppl": 101.30564008186879}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.3, "variational_dropout": true}}, "ppl": 104.38398168404579}]}, {"step": 0, "initial_step_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.1, "variational_dropout": true}}, "explored_configs": [{"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.2, "variational_dropout": true}}, "ppl": 107.30949321452235}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.1, "variational_dropout": true}}, "ppl": 111.79365111331433}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.3, "variational_dropout": true}}, "ppl": 104.38398168404579}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.2, "variational_dropout": true}}, "ppl": 107.30949321452235}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true}}, "ppl": 101.30564008186879}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.3, "variational_dropout": true}}, "ppl": 104.38398168404579}], "current_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.1, "variational_dropout": true}}, "current_ppl": 111.79365111331433, "final_step_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.2, "variational_dropout": true}}, "final_step_ppl": 107.30949321452235}, {"step": 1, "initial_step_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.1, "variational_dropout": true}}, "explored_configs": [{"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.2, "variational_dropout": true}}, "ppl": 107.30949321452235}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.1, "variational_dropout": true}}, "ppl": 111.79365111331433}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.3, "variational_dropout": true}}, "ppl": 104.38398168404579}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.2, "variational_dropout": true}}, "ppl": 107.30949321452235}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true}}, "ppl": 101.30564008186879}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.3, "variational_dropout": true}}, "ppl": 104.38398168404579}], "current_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.2, "variational_dropout": true}}, "current_ppl": 107.30949321452235, "final_step_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.3, "variational_dropout": true}}, "final_step_ppl": 104.38398168404579}, {"step": 2, "initial_step_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.1, "variational_dropout": true}}, "explored_configs": [{"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.2, "variational_dropout": true}}, "ppl": 107.30949321452235}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.1, "variational_dropout": true}}, "ppl": 111.79365111331433}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.3, "variational_dropout": true}}, "ppl": 104.38398168404579}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.2, "variational_dropout": true}}, "ppl": 107.30949321452235}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true}}, "ppl": 101.30564008186879}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.3, "variational_dropout": true}}, "ppl": 104.38398168404579}], "current_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.3, "variational_dropout": true}}, "current_ppl": 104.38398168404579, "final_step_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true}}, "final_step_ppl": 101.30564008186879}, {"step": 3, "initial_step_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.1, "variational_dropout": true}}, "explored_configs": [{"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.2, "variational_dropout": true}}, "ppl": 107.30949321452235}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.1, "variational_dropout": true}}, "ppl": 111.79365111331433}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.3, "variational_dropout": true}}, "ppl": 104.38398168404579}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.2, "variational_dropout": true}}, "ppl": 107.30949321452235}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true}}, "ppl": 101.30564008186879}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.3, "variational_dropout": true}}, "ppl": 104.38398168404579}], "current_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true}}, "current_ppl": 101.30564008186879, "final_step_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true}}, "final_step_ppl": 101.30564008186879}], "final_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true}}, "final_dev_ppl": 101.30564008186879, "final_test_ppl": 99.068569738444}
-{"name": "NonMonotonicAvSGD LSTM", "desc": "A LSTM model with non-monotonic average SGD", "search_space": {"tunable": {"logging_interval": [1, 2, 3, 5], "non_monotone_interval": [3, 5, 7, 10, 15]}}, "initial_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD", "optimizer_wrapper": "NonMonotonicAvSGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true, "logging_interval": 1, "non_monotone_interval": 5}}, "steps": [{"step": 0, "initial_step_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD", "optimizer_wrapper": "NonMonotonicAvSGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true, "logging_interval": 1, "non_monotone_interval": 5}}, "explored_configs": [{"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD", "optimizer_wrapper": "NonMonotonicAvSGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true, "logging_interval": 2, "non_monotone_interval": 5}}, "ppl": 100.90868414874848}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD", "optimizer_wrapper": "NonMonotonicAvSGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true, "logging_interval": 1, "non_monotone_interval": 3}}, "ppl": 97.9761063862573}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD", "optimizer_wrapper": "NonMonotonicAvSGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true, "logging_interval": 1, "non_monotone_interval": 7}}, "ppl": 100.9036167475117}]}, {"step": 0, "initial_step_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD", "optimizer_wrapper": "NonMonotonicAvSGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true, "logging_interval": 1, "non_monotone_interval": 5}}, "explored_configs": [{"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD", "optimizer_wrapper": "NonMonotonicAvSGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true, "logging_interval": 2, "non_monotone_interval": 5}}, "ppl": 100.90868414874848}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD", "optimizer_wrapper": "NonMonotonicAvSGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true, "logging_interval": 1, "non_monotone_interval": 3}}, "ppl": 97.9761063862573}, {"config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD", "optimizer_wrapper": "NonMonotonicAvSGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true, "logging_interval": 1, "non_monotone_interval": 7}}, "ppl": 100.9036167475117}], "current_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD", "optimizer_wrapper": "NonMonotonicAvSGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true, "logging_interval": 1, "non_monotone_interval": 5}}, "current_ppl": 98.35709730463952, "final_step_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD", "optimizer_wrapper": "NonMonotonicAvSGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true, "logging_interval": 1, "non_monotone_interval": 5}}, "final_step_ppl": 98.35709730463952}], "final_config": {"fixed": {"model_type": "LSTM", "optimizer_type": "SGD", "optimizer_wrapper": "NonMonotonicAvSGD"}, "tunable": {"lr": 2.0, "hid_size": 400, "emb_size": 400, "batch_size": 32, "emb_dropout": 0.0, "out_dropout": 0.0, "n_layers": 1, "weight_tying": true, "var_dropout_rate": 0.5, "variational_dropout": true, "logging_interval": 1, "non_monotone_interval": 5}}, "final_dev_ppl": 98.35709730463952, "final_test_ppl": 95.25370382244253}
+[
+    {
+        "name": "Weight Tying LSTM",
+        "desc": "A LSTM model with weight tying",
+        "search_space": {},
+        "initial_config": {},
+        "steps": [],
+        "final_config": {
+            "fixed": {
+                "model_type": "LSTM",
+                "optimizer_type": "SGD"
+            },
+            "tunable": {
+                "lr": 2.0,
+                "hid_size": 400,
+                "emb_size": 400,
+                "batch_size": 32,
+                "emb_dropout": 0.0,
+                "out_dropout": 0.0,
+                "n_layers": 1,
+                "weight_tying": true
+            }
+        },
+        "final_dev_ppl": 119.26068247881727,
+        "final_test_ppl": 116.99047440501595
+    },
+    {
+        "name": "Variational Dropout LSTM",
+        "desc": "A LSTM model with variational dropout",
+        "search_space": {
+            "tunable": {
+                "var_dropout_rate": [
+                    0.1,
+                    0.2,
+                    0.3,
+                    0.5
+                ]
+            }
+        },
+        "initial_config": {
+            "fixed": {
+                "model_type": "LSTM",
+                "optimizer_type": "SGD"
+            },
+            "tunable": {
+                "lr": 2.0,
+                "hid_size": 400,
+                "emb_size": 400,
+                "batch_size": 32,
+                "emb_dropout": 0.0,
+                "out_dropout": 0.0,
+                "n_layers": 1,
+                "weight_tying": true,
+                "var_dropout_rate": 0.1,
+                "variational_dropout": true
+            }
+        },
+        "steps": [
+            {
+                "step": 0,
+                "initial_step_config": {
+                    "fixed": {
+                        "model_type": "LSTM",
+                        "optimizer_type": "SGD"
+                    },
+                    "tunable": {
+                        "lr": 2.0,
+                        "hid_size": 400,
+                        "emb_size": 400,
+                        "batch_size": 32,
+                        "emb_dropout": 0.0,
+                        "out_dropout": 0.0,
+                        "n_layers": 1,
+                        "weight_tying": true,
+                        "var_dropout_rate": 0.1,
+                        "variational_dropout": true
+                    }
+                },
+                "explored_configs": [
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.2,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 107.30949321452235
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.1,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 111.79365111331433
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.3,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 104.38398168404579
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.2,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 107.30949321452235
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.5,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 101.30564008186879
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.3,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 104.38398168404579
+                    }
+                ]
+            },
+            {
+                "step": 0,
+                "initial_step_config": {
+                    "fixed": {
+                        "model_type": "LSTM",
+                        "optimizer_type": "SGD"
+                    },
+                    "tunable": {
+                        "lr": 2.0,
+                        "hid_size": 400,
+                        "emb_size": 400,
+                        "batch_size": 32,
+                        "emb_dropout": 0.0,
+                        "out_dropout": 0.0,
+                        "n_layers": 1,
+                        "weight_tying": true,
+                        "var_dropout_rate": 0.1,
+                        "variational_dropout": true
+                    }
+                },
+                "explored_configs": [
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.2,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 107.30949321452235
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.1,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 111.79365111331433
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.3,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 104.38398168404579
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.2,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 107.30949321452235
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.5,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 101.30564008186879
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.3,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 104.38398168404579
+                    }
+                ],
+                "current_config": {
+                    "fixed": {
+                        "model_type": "LSTM",
+                        "optimizer_type": "SGD"
+                    },
+                    "tunable": {
+                        "lr": 2.0,
+                        "hid_size": 400,
+                        "emb_size": 400,
+                        "batch_size": 32,
+                        "emb_dropout": 0.0,
+                        "out_dropout": 0.0,
+                        "n_layers": 1,
+                        "weight_tying": true,
+                        "var_dropout_rate": 0.1,
+                        "variational_dropout": true
+                    }
+                },
+                "current_ppl": 111.79365111331433,
+                "final_step_config": {
+                    "fixed": {
+                        "model_type": "LSTM",
+                        "optimizer_type": "SGD"
+                    },
+                    "tunable": {
+                        "lr": 2.0,
+                        "hid_size": 400,
+                        "emb_size": 400,
+                        "batch_size": 32,
+                        "emb_dropout": 0.0,
+                        "out_dropout": 0.0,
+                        "n_layers": 1,
+                        "weight_tying": true,
+                        "var_dropout_rate": 0.2,
+                        "variational_dropout": true
+                    }
+                },
+                "final_step_ppl": 107.30949321452235
+            },
+            {
+                "step": 1,
+                "initial_step_config": {
+                    "fixed": {
+                        "model_type": "LSTM",
+                        "optimizer_type": "SGD"
+                    },
+                    "tunable": {
+                        "lr": 2.0,
+                        "hid_size": 400,
+                        "emb_size": 400,
+                        "batch_size": 32,
+                        "emb_dropout": 0.0,
+                        "out_dropout": 0.0,
+                        "n_layers": 1,
+                        "weight_tying": true,
+                        "var_dropout_rate": 0.1,
+                        "variational_dropout": true
+                    }
+                },
+                "explored_configs": [
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.2,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 107.30949321452235
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.1,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 111.79365111331433
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.3,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 104.38398168404579
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.2,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 107.30949321452235
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.5,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 101.30564008186879
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.3,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 104.38398168404579
+                    }
+                ],
+                "current_config": {
+                    "fixed": {
+                        "model_type": "LSTM",
+                        "optimizer_type": "SGD"
+                    },
+                    "tunable": {
+                        "lr": 2.0,
+                        "hid_size": 400,
+                        "emb_size": 400,
+                        "batch_size": 32,
+                        "emb_dropout": 0.0,
+                        "out_dropout": 0.0,
+                        "n_layers": 1,
+                        "weight_tying": true,
+                        "var_dropout_rate": 0.2,
+                        "variational_dropout": true
+                    }
+                },
+                "current_ppl": 107.30949321452235,
+                "final_step_config": {
+                    "fixed": {
+                        "model_type": "LSTM",
+                        "optimizer_type": "SGD"
+                    },
+                    "tunable": {
+                        "lr": 2.0,
+                        "hid_size": 400,
+                        "emb_size": 400,
+                        "batch_size": 32,
+                        "emb_dropout": 0.0,
+                        "out_dropout": 0.0,
+                        "n_layers": 1,
+                        "weight_tying": true,
+                        "var_dropout_rate": 0.3,
+                        "variational_dropout": true
+                    }
+                },
+                "final_step_ppl": 104.38398168404579
+            },
+            {
+                "step": 2,
+                "initial_step_config": {
+                    "fixed": {
+                        "model_type": "LSTM",
+                        "optimizer_type": "SGD"
+                    },
+                    "tunable": {
+                        "lr": 2.0,
+                        "hid_size": 400,
+                        "emb_size": 400,
+                        "batch_size": 32,
+                        "emb_dropout": 0.0,
+                        "out_dropout": 0.0,
+                        "n_layers": 1,
+                        "weight_tying": true,
+                        "var_dropout_rate": 0.1,
+                        "variational_dropout": true
+                    }
+                },
+                "explored_configs": [
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.2,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 107.30949321452235
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.1,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 111.79365111331433
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.3,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 104.38398168404579
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.2,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 107.30949321452235
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.5,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 101.30564008186879
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.3,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 104.38398168404579
+                    }
+                ],
+                "current_config": {
+                    "fixed": {
+                        "model_type": "LSTM",
+                        "optimizer_type": "SGD"
+                    },
+                    "tunable": {
+                        "lr": 2.0,
+                        "hid_size": 400,
+                        "emb_size": 400,
+                        "batch_size": 32,
+                        "emb_dropout": 0.0,
+                        "out_dropout": 0.0,
+                        "n_layers": 1,
+                        "weight_tying": true,
+                        "var_dropout_rate": 0.3,
+                        "variational_dropout": true
+                    }
+                },
+                "current_ppl": 104.38398168404579,
+                "final_step_config": {
+                    "fixed": {
+                        "model_type": "LSTM",
+                        "optimizer_type": "SGD"
+                    },
+                    "tunable": {
+                        "lr": 2.0,
+                        "hid_size": 400,
+                        "emb_size": 400,
+                        "batch_size": 32,
+                        "emb_dropout": 0.0,
+                        "out_dropout": 0.0,
+                        "n_layers": 1,
+                        "weight_tying": true,
+                        "var_dropout_rate": 0.5,
+                        "variational_dropout": true
+                    }
+                },
+                "final_step_ppl": 101.30564008186879
+            },
+            {
+                "step": 3,
+                "initial_step_config": {
+                    "fixed": {
+                        "model_type": "LSTM",
+                        "optimizer_type": "SGD"
+                    },
+                    "tunable": {
+                        "lr": 2.0,
+                        "hid_size": 400,
+                        "emb_size": 400,
+                        "batch_size": 32,
+                        "emb_dropout": 0.0,
+                        "out_dropout": 0.0,
+                        "n_layers": 1,
+                        "weight_tying": true,
+                        "var_dropout_rate": 0.1,
+                        "variational_dropout": true
+                    }
+                },
+                "explored_configs": [
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.2,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 107.30949321452235
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.1,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 111.79365111331433
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.3,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 104.38398168404579
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.2,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 107.30949321452235
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.5,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 101.30564008186879
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.3,
+                                "variational_dropout": true
+                            }
+                        },
+                        "ppl": 104.38398168404579
+                    }
+                ],
+                "current_config": {
+                    "fixed": {
+                        "model_type": "LSTM",
+                        "optimizer_type": "SGD"
+                    },
+                    "tunable": {
+                        "lr": 2.0,
+                        "hid_size": 400,
+                        "emb_size": 400,
+                        "batch_size": 32,
+                        "emb_dropout": 0.0,
+                        "out_dropout": 0.0,
+                        "n_layers": 1,
+                        "weight_tying": true,
+                        "var_dropout_rate": 0.5,
+                        "variational_dropout": true
+                    }
+                },
+                "current_ppl": 101.30564008186879,
+                "final_step_config": {
+                    "fixed": {
+                        "model_type": "LSTM",
+                        "optimizer_type": "SGD"
+                    },
+                    "tunable": {
+                        "lr": 2.0,
+                        "hid_size": 400,
+                        "emb_size": 400,
+                        "batch_size": 32,
+                        "emb_dropout": 0.0,
+                        "out_dropout": 0.0,
+                        "n_layers": 1,
+                        "weight_tying": true,
+                        "var_dropout_rate": 0.5,
+                        "variational_dropout": true
+                    }
+                },
+                "final_step_ppl": 101.30564008186879
+            }
+        ],
+        "final_config": {
+            "fixed": {
+                "model_type": "LSTM",
+                "optimizer_type": "SGD"
+            },
+            "tunable": {
+                "lr": 2.0,
+                "hid_size": 400,
+                "emb_size": 400,
+                "batch_size": 32,
+                "emb_dropout": 0.0,
+                "out_dropout": 0.0,
+                "n_layers": 1,
+                "weight_tying": true,
+                "var_dropout_rate": 0.5,
+                "variational_dropout": true
+            }
+        },
+        "final_dev_ppl": 101.30564008186879,
+        "final_test_ppl": 99.068569738444
+    },
+    {
+        "name": "NonMonotonicAvSGD LSTM",
+        "desc": "A LSTM model with non-monotonic average SGD",
+        "search_space": {
+            "tunable": {
+                "logging_interval": [
+                    1,
+                    2,
+                    3,
+                    5
+                ],
+                "non_monotone_interval": [
+                    3,
+                    5,
+                    7,
+                    10,
+                    15
+                ]
+            }
+        },
+        "initial_config": {
+            "fixed": {
+                "model_type": "LSTM",
+                "optimizer_type": "SGD",
+                "optimizer_wrapper": "NonMonotonicAvSGD"
+            },
+            "tunable": {
+                "lr": 2.0,
+                "hid_size": 400,
+                "emb_size": 400,
+                "batch_size": 32,
+                "emb_dropout": 0.0,
+                "out_dropout": 0.0,
+                "n_layers": 1,
+                "weight_tying": true,
+                "var_dropout_rate": 0.5,
+                "variational_dropout": true,
+                "logging_interval": 1,
+                "non_monotone_interval": 5
+            }
+        },
+        "steps": [
+            {
+                "step": 0,
+                "initial_step_config": {
+                    "fixed": {
+                        "model_type": "LSTM",
+                        "optimizer_type": "SGD",
+                        "optimizer_wrapper": "NonMonotonicAvSGD"
+                    },
+                    "tunable": {
+                        "lr": 2.0,
+                        "hid_size": 400,
+                        "emb_size": 400,
+                        "batch_size": 32,
+                        "emb_dropout": 0.0,
+                        "out_dropout": 0.0,
+                        "n_layers": 1,
+                        "weight_tying": true,
+                        "var_dropout_rate": 0.5,
+                        "variational_dropout": true,
+                        "logging_interval": 1,
+                        "non_monotone_interval": 5
+                    }
+                },
+                "explored_configs": [
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD",
+                                "optimizer_wrapper": "NonMonotonicAvSGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.5,
+                                "variational_dropout": true,
+                                "logging_interval": 2,
+                                "non_monotone_interval": 5
+                            }
+                        },
+                        "ppl": 100.90868414874848
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD",
+                                "optimizer_wrapper": "NonMonotonicAvSGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.5,
+                                "variational_dropout": true,
+                                "logging_interval": 1,
+                                "non_monotone_interval": 3
+                            }
+                        },
+                        "ppl": 97.9761063862573
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD",
+                                "optimizer_wrapper": "NonMonotonicAvSGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.5,
+                                "variational_dropout": true,
+                                "logging_interval": 1,
+                                "non_monotone_interval": 7
+                            }
+                        },
+                        "ppl": 100.9036167475117
+                    }
+                ]
+            },
+            {
+                "step": 0,
+                "initial_step_config": {
+                    "fixed": {
+                        "model_type": "LSTM",
+                        "optimizer_type": "SGD",
+                        "optimizer_wrapper": "NonMonotonicAvSGD"
+                    },
+                    "tunable": {
+                        "lr": 2.0,
+                        "hid_size": 400,
+                        "emb_size": 400,
+                        "batch_size": 32,
+                        "emb_dropout": 0.0,
+                        "out_dropout": 0.0,
+                        "n_layers": 1,
+                        "weight_tying": true,
+                        "var_dropout_rate": 0.5,
+                        "variational_dropout": true,
+                        "logging_interval": 1,
+                        "non_monotone_interval": 5
+                    }
+                },
+                "explored_configs": [
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD",
+                                "optimizer_wrapper": "NonMonotonicAvSGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.5,
+                                "variational_dropout": true,
+                                "logging_interval": 2,
+                                "non_monotone_interval": 5
+                            }
+                        },
+                        "ppl": 100.90868414874848
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD",
+                                "optimizer_wrapper": "NonMonotonicAvSGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.5,
+                                "variational_dropout": true,
+                                "logging_interval": 1,
+                                "non_monotone_interval": 3
+                            }
+                        },
+                        "ppl": 97.9761063862573
+                    },
+                    {
+                        "config": {
+                            "fixed": {
+                                "model_type": "LSTM",
+                                "optimizer_type": "SGD",
+                                "optimizer_wrapper": "NonMonotonicAvSGD"
+                            },
+                            "tunable": {
+                                "lr": 2.0,
+                                "hid_size": 400,
+                                "emb_size": 400,
+                                "batch_size": 32,
+                                "emb_dropout": 0.0,
+                                "out_dropout": 0.0,
+                                "n_layers": 1,
+                                "weight_tying": true,
+                                "var_dropout_rate": 0.5,
+                                "variational_dropout": true,
+                                "logging_interval": 1,
+                                "non_monotone_interval": 7
+                            }
+                        },
+                        "ppl": 100.9036167475117
+                    }
+                ],
+                "current_config": {
+                    "fixed": {
+                        "model_type": "LSTM",
+                        "optimizer_type": "SGD",
+                        "optimizer_wrapper": "NonMonotonicAvSGD"
+                    },
+                    "tunable": {
+                        "lr": 2.0,
+                        "hid_size": 400,
+                        "emb_size": 400,
+                        "batch_size": 32,
+                        "emb_dropout": 0.0,
+                        "out_dropout": 0.0,
+                        "n_layers": 1,
+                        "weight_tying": true,
+                        "var_dropout_rate": 0.5,
+                        "variational_dropout": true,
+                        "logging_interval": 1,
+                        "non_monotone_interval": 5
+                    }
+                },
+                "current_ppl": 98.35709730463952,
+                "final_step_config": {
+                    "fixed": {
+                        "model_type": "LSTM",
+                        "optimizer_type": "SGD",
+                        "optimizer_wrapper": "NonMonotonicAvSGD"
+                    },
+                    "tunable": {
+                        "lr": 2.0,
+                        "hid_size": 400,
+                        "emb_size": 400,
+                        "batch_size": 32,
+                        "emb_dropout": 0.0,
+                        "out_dropout": 0.0,
+                        "n_layers": 1,
+                        "weight_tying": true,
+                        "var_dropout_rate": 0.5,
+                        "variational_dropout": true,
+                        "logging_interval": 1,
+                        "non_monotone_interval": 5
+                    }
+                },
+                "final_step_ppl": 98.35709730463952
+            }
+        ],
+        "final_config": {
+            "fixed": {
+                "model_type": "LSTM",
+                "optimizer_type": "SGD",
+                "optimizer_wrapper": "NonMonotonicAvSGD"
+            },
+            "tunable": {
+                "lr": 2.0,
+                "hid_size": 400,
+                "emb_size": 400,
+                "batch_size": 32,
+                "emb_dropout": 0.0,
+                "out_dropout": 0.0,
+                "n_layers": 1,
+                "weight_tying": true,
+                "var_dropout_rate": 0.5,
+                "variational_dropout": true,
+                "logging_interval": 1,
+                "non_monotone_interval": 5
+            }
+        },
+        "final_dev_ppl": 98.35709730463952,
+        "final_test_ppl": 95.25370382244253
+    }
+]

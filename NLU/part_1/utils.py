@@ -3,7 +3,7 @@ from collections import Counter
 from datetime import datetime
 import json
 import os
-from typing import Any
+from typing import Any, Dict, List, Set, Tuple
 from sklearn.model_selection import train_test_split
 import torch
 import torch.utils.data as data
@@ -14,18 +14,45 @@ from model import ModelIAS_Modified
 DEVICE = 'cuda:0'
 PAD_TOKEN = 0
 
-def load_data(path):
-    '''
-        input: path/to/data
-        output: json 
-    '''
+
+def config_to_key(config: Dict[str, Dict[str, Any]]) -> Tuple[Tuple[str, Any], ...]:
+    """
+    Convert config dict to a hashable tuple for caching
+    Args:
+        config: Hyperparameter configuration dictionary.
+    Returns:
+        A tuple representing the configuration to use as a cache key."""
+    return tuple(sorted(config['tunable'].items()))
+
+
+def load_data(
+        path: str
+        ) -> List[Dict[str, Any]]:
+    """
+    Load dataset from a JSON file
+    Args:
+        path: Path to the JSON file containing the dataset.
+    Returns:
+        A list of data samples loaded from the JSON file.
+    """
     dataset = []
     with open(path) as f:
         dataset = json.loads(f.read())
     return dataset
 
-def train_dev_split(tmp_train_raw, test_raw, portion=0.10):
 
+def train_dev_split(
+        tmp_train_raw: List[Dict[str, Any]],
+        portion: float = 0.10
+        ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """
+    Split training data into training and development sets with stratification
+    Args:
+        tmp_train_raw: The original training dataset.
+        portion: The proportion of the training data to use for the development set.
+    Returns:
+        A tuple containing the training and development datasets.
+    """
     intents = [x['intent'] for x in tmp_train_raw] # We stratify on intents
     count_y = Counter(intents)
 
@@ -49,29 +76,27 @@ def train_dev_split(tmp_train_raw, test_raw, portion=0.10):
     dev_raw = X_dev
 
     return train_raw, dev_raw
-    # y_test = [x['intent'] for x in test_raw]
 
-    # w2id = {'pad': PAD_TOKEN, 'unk': 1}  # Add 'unk' token at index 1
-    # slot2id = {'pad': PAD_TOKEN}  # Pad token is 0
-    # intent2id = {}
-
-    # # Map the words only from the train set
-    # for sample in train_raw:
-    #     # Fix: use 'utterance' not 'tokens'
-    #     for word in sample['utterance'].split():  
-    #         if word not in w2id:
-    #             w2id[word] = len(w2id)  # Remove +1, len(w2id) is already correct
-        
-    #     # Fix: split slots string into individual labels
-    #     for slot in sample['slots'].split():  
-    #         if slot not in slot2id:
-    #             slot2id[slot] = len(slot2id)  # Remove +1
-        
-    #     if sample['intent'] not in intent2id:
-    #         intent2id[sample['intent']] = len(intent2id)  # Remove +1 (no pad for intents)
 
 class Lang():
-    def __init__(self, words, intents, slots, cutoff=0):
+    """
+    Class to handle the mappings from words/labels to IDs and vice versa
+    """
+    def __init__(
+            self,
+            words: List[str],
+            intents: Set[str],
+            slots: Set[str],
+            cutoff: int = 0
+            ) -> None:
+        """
+        Initialize the Lang class with vocabularies and mappings
+        Args:
+            words (List[str]): List of words in the dataset.
+            intents (List[str]): List of intents in the dataset.
+            slots (List[str]): List of slots in the dataset.
+            cutoff (int, optional): Minimum frequency for words to be included in the vocabulary. Defaults to 0.
+        """
         self.word2id = self.w2id(words, cutoff=cutoff, unk=True)
         self.slot2id = self.lab2id(slots)
         self.intent2id = self.lab2id(intents, pad=False)
@@ -79,7 +104,21 @@ class Lang():
         self.id2slot = {v:k for k, v in self.slot2id.items()}
         self.id2intent = {v:k for k, v in self.intent2id.items()}
         
-    def w2id(self, elements, cutoff=0, unk=True):
+    def w2id(
+            self,
+            elements: List[str],
+            cutoff: int = 0,
+            unk: bool = True
+            ) -> Dict[str, int]:
+        """
+        Create a word to ID mapping with optional cutoff and unknown token
+        Args:
+            elements (List[str]): List of words in the dataset.
+            cutoff (int, optional): Minimum frequency for words to be included in the vocabulary. Defaults to 0.
+            unk (bool, optional): Whether to include an 'unk' token for unknown words. Defaults to True.
+        Returns:
+            Dict[str, int]: A dictionary mapping words to their corresponding IDs.
+        """
         vocab = {'pad': PAD_TOKEN}
         if unk:
             vocab['unk'] = len(vocab)
@@ -98,8 +137,22 @@ class Lang():
         return vocab
 
 class IntentsAndSlots (data.Dataset):
-    # Mandatory methods are __init__, __len__ and __getitem__
-    def __init__(self, dataset, lang, unk='unk'):
+    """
+    Dataset class for Intent and Slot Filling task
+    """
+    def __init__(
+            self,
+            dataset,
+            lang,
+            unk='unk'
+            ) -> None:
+        """
+        Initialize the IntentsAndSlots dataset
+        Args:
+            dataset: The dataset containing utterances, slots, and intents.
+            lang: The Lang object containing mappings.
+            unk (str, optional): Token for unknown words. Defaults to 'unk'.
+        """
         self.utterances = []
         self.intents = []
         self.slots = []
@@ -114,10 +167,25 @@ class IntentsAndSlots (data.Dataset):
         self.slot_ids = self.mapping_seq(self.slots, lang.slot2id)
         self.intent_ids = self.mapping_lab(self.intents, lang.intent2id)
 
-    def __len__(self):
+    def __len__(self) -> int:
+        """
+        Return the number of samples in the dataset.
+        Returns:
+            int: Number of samples in the dataset.
+        """
         return len(self.utterances)
 
-    def __getitem__(self, idx):
+    def __getitem__(
+            self,
+            idx
+            ) -> Dict[str, Any]:
+        """
+        Retrieve a sample from the dataset by index
+        Args:
+            idx: Index of the sample to retrieve.
+        Returns:
+            A dictionary containing the utterance, slots, and intent for the sample.
+        """
         utt = torch.Tensor(self.utt_ids[idx])
         slots = torch.Tensor(self.slot_ids[idx])
         intent = self.intent_ids[idx]
@@ -126,10 +194,34 @@ class IntentsAndSlots (data.Dataset):
     
     # Auxiliary methods
     
-    def mapping_lab(self, data, mapper):
+    def mapping_lab(
+            self,
+            data: List[str],
+            mapper: Dict[str, int]
+            ) -> List[int]:
+        """
+        ap labels to their corresponding IDs
+        Args:
+            data: List of labels to map.
+            mapper: Dictionary mapping labels to IDs.
+        Returns:
+            List[int]: List of mapped label IDs.
+        """
         return [mapper[x] if x in mapper else mapper[self.unk] for x in data]
-    
-    def mapping_seq(self, data, mapper): # Map sequences to number
+ 
+    def mapping_seq(
+            self,
+            data: List[str],
+            mapper: Dict[str, int]
+            ) -> List[List[int]]:
+        """
+        Map sequences of tokens to their corresponding IDs
+        Args:
+            data: List of sequences (strings) to map.
+            mapper: Dictionary mapping tokens to IDs.
+        Returns:
+            List[List[int]]: List of mapped sequences of token IDs.
+        """
         res = []
         for seq in data:
             tmp_seq = []
@@ -141,11 +233,27 @@ class IntentsAndSlots (data.Dataset):
             res.append(tmp_seq)
         return res
 
-def collate_fn(data):
-    def merge(sequences):
-        '''
-        merge from batch * sent_len to batch * max_len 
-        '''
+
+def collate_fn(
+        data: List[Dict[str, Any]]
+        ) -> Dict[str, Any]:
+    """
+    Custom collate function to pad sequences and create batch tensors
+    Args:
+        data: List of samples from the dataset.
+    Returns:
+        A dictionary containing batched and padded tensors for utterances, slots, intents, and lengths.
+    """
+    def merge(
+            sequences: List[torch.Tensor]
+            ) -> Tuple[torch.Tensor, List[int]]:
+        """
+        Pad sequences to the maximum length in the batch.
+        merge from batch * sent_len to batch * max_len
+        Args:
+            sequences: List of sequences to pad.
+        Returns:
+            A tuple containing the padded sequences tensor and a list of original lengths."""
         lengths = [len(seq) for seq in sequences]
         max_len = 1 if max(lengths)==0 else max(lengths)
         # Pad token is zero in our case
@@ -180,7 +288,15 @@ def collate_fn(data):
     new_item["slots_len"] = y_lengths
     return new_item
 
-def init_weights(mat):
+
+def init_weights(
+        mat: torch.nn.Module
+        ) -> None:
+    """
+    Initialize model weights
+    Args:
+        mat: The model whose weights to initialize.
+    """
     for m in mat.modules():
         if type(m) in [nn.GRU, nn.LSTM, nn.RNN]:
             for name, param in m.named_parameters():
@@ -200,7 +316,19 @@ def init_weights(mat):
                 if m.bias != None:
                     m.bias.data.fill_(0.01)
 
-def build_model(lang, config: dict[str, Any]) -> torch.nn.Module:
+
+def build_model_factory(
+        lang: Lang,
+        config: dict[str, Any]
+        ) -> torch.nn.Module:
+    """
+    Factory building the model based on configuration.
+    Args:
+        lang: The Lang object containing mappings for the vocabulary.
+        config: Hyperparameter configuration dictionary.
+    Returns:
+        The initialized model.
+    """
     vocab_len = len(lang.word2id)
     nn_type = config.get('fixed', {}).get('model_type', None)
     if nn_type == 'ModelIAS_Modified':
@@ -218,7 +346,18 @@ def build_model(lang, config: dict[str, Any]) -> torch.nn.Module:
         raise ValueError(f"Unknown model type: {nn_type}")
     return model
 
-def build_optimizer(config, model) -> torch.optim.Optimizer:
+def optimizer_factory(
+        config: dict[str, Any],
+        model: torch.nn.Module
+        ) -> torch.optim.Optimizer:
+    """
+    Factory building the optimizer based on configuration.
+    Args:
+        config: Hyperparameter configuration dictionary.
+        model: The model to optimize.
+    Returns:
+        The initialized optimizer.
+    """
     opt_type = config['fixed'].get('optimizer_type', None)
     if opt_type == 'SGD':
         optimizer = torch.optim.SGD(model.parameters(), lr=config['tunable']['lr'])

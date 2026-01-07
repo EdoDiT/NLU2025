@@ -4,7 +4,7 @@ from datetime import datetime
 import json
 import os
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Tuple, Union
 
 from torch.utils.data import Dataset
 from transformers import BertTokenizerFast
@@ -12,10 +12,30 @@ import torch
 
 
 def load_atis_json(fp: Path) -> List[Dict[str, str]]:
+    """
+    Load ATIS data from a JSON file.
+    Args:
+        fp (Path): Path to the JSON file.
+    Returns:
+        List[Dict[str, str]]: List of examples with 'utterance', 'slots', and 'intent'.
+    """
     with open(fp, "r", encoding="utf-8") as f:
         return json.load(f)
-    
+
+
 def build_label_maps(train_data: List[Dict[str, str]], test_data: List[Dict[str, str]]):
+    """
+    Build label maps for intents and slots from training and test data.
+    Args:
+        train_data (List[Dict[str, str]]): Training dataset.
+        test_data (List[Dict[str, str]]): Test dataset.
+    Returns:
+        Tuple[Dict[str, int], Dict[int, str], Dict[str, int], Dict[int, str]]:
+            - intent2id: Mapping from intent labels to IDs.
+            - id2intent: Mapping from IDs to intent labels.
+            - slot2id: Mapping from slot labels to IDs.
+            - id2slot: Mapping from IDs to slot labels.
+    """
     intents = set()
     slots = set()
     for split in (train_data, test_data):
@@ -48,17 +68,41 @@ class AtisJointDataset(Dataset):
         max_len: int,
         slot2id: Dict[str, int],
         intent2id: Dict[str, int],
-    ):
+    ) -> None:
+        """
+        ATIS dataset for joint intent classification and slot filling.
+        Args:
+            data (List[Dict[str, str]]): List of examples.
+            tokenizer (BertTokenizerFast): Pretrained BERT tokenizer.
+            max_len (int): Maximum sequence length.
+            slot2id (Dict[str, int]): Mapping from slot labels to IDs.
+            intent2id (Dict[str, int]): Mapping from intent labels to IDs.
+        """
         self.data = data
         self.tok = tokenizer
         self.max_len = max_len
         self.slot2id = slot2id
         self.intent2id = intent2id
 
-    def __len__(self):
+    def __len__(self) -> int:
+        """
+        Returns the number of examples in the dataset.
+        Returns:
+            int: Number of examples.
+        """
         return len(self.data)
 
-    def __getitem__(self, idx: int):
+    def __getitem__(
+            self,
+            idx: int
+            ) -> Dict[str, torch.Tensor]:
+        """
+        Get a single example from the dataset.
+        Args:
+            idx (int): Index of the example.
+        Returns:
+            Dict[str, torch.Tensor]: Tokenized inputs and labels.
+        """
         ex = self.data[idx]
         words = ex["utterance"].split()
         slot_tags = ex["slots"].split()
@@ -100,8 +144,6 @@ class AtisJointDataset(Dataset):
             "intent_label": torch.tensor(self.intent2id[ex["intent"]], dtype=torch.long),
             # Keep word_ids to reconstruct word-level predictions for F1
             "word_ids": torch.tensor(word_ids_tensor, dtype=torch.long),
-            # Optional: keep word count for inspection (not required)
-            # "word_count": torch.tensor(len(words), dtype=torch.long),
         }
         return item
     
@@ -112,9 +154,19 @@ def compute_slot_f1(
     word_ids: torch.Tensor,
 ) -> Tuple[List[List[Tuple[str, str]]], List[List[Tuple[str, str]]]]:
     """
+    Compute slot F1 by reconstructing word-level predictions from token-level logits.
     Build ref/hyp sequences for CoNLL F1: only first sub-token per word.
     Returns (ref_sents, hyp_sents) where each is a list of sentences, each sentence is a list of
     (token_placeholder, tag) tuples.
+    Args:
+        id2slot (Dict[int, str]): Mapping from slot IDs to slot labels.
+        slot_logits (torch.Tensor): Slot logits from the model (B, L, N_slots).
+        slot_labels (torch.Tensor): True slot labels (B, L).
+        word_ids (torch.Tensor): Word IDs per token position (B, L).
+    Returns:
+        Tuple[List[List[Tuple[str, str]]], List[List[Tuple[str, str]]]:
+            - ref_sents: List of reference sentences with (word, slot) tuples.
+            - hyp_sents: List of hypothesis sentences with (word, slot) tuples.
     """
     with torch.no_grad():
         pred_ids = slot_logits.argmax(dim=-1)  # (B, L)
@@ -147,10 +199,13 @@ def compute_slot_f1(
             hyp_sents.append(hyp_sent)
     return ref_sents, hyp_sents
 
-def dump_log_entry(log_entry, path= './logs', log_file=None):
+def dump_log_entry(
+        log_entry: Dict,
+        path: str = './logs',
+        log_file: Union[str, None] = None
+        ) -> None:
     """
     Append a single log entry to JSONL file
-    
     Args:
         log_entry: Dictionary to log
         log_file: Optional filename (if None, generates timestamp-based name)

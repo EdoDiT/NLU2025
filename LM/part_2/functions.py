@@ -1,16 +1,34 @@
-# since the file was empty with no hint on what to add in here, while the functions.py comment seemed in contrast with what I tought of adding into this file, given its name, I will use it as the main catalyst of the functions that will be called by main.py
 import copy
 from functools import partial
 import math
-from typing import Any
+from typing import Any, Dict, List, Tuple, Union
 import numpy as np
 import torch
 from torch.utils.data import DataLoader
 from tqdm import tqdm
-from utils import NonMonotonicAvSGD, build_model, build_optimizer, collate_fn, init_weights
+
+from utils import Lang, NonMonotonicAvSGD, PennTreeBank, nn_model_factory, optimizer_factory, collate_fn, config_to_key, init_weights
 
 
-def train_loop(data, optimizer, criterion, model, clip=5):
+def train_loop(
+        data: DataLoader,
+        optimizer: Union[torch.optim.Optimizer, NonMonotonicAvSGD],
+        criterion: torch.nn.Module,
+        model: torch.nn.Module,
+        clip: float = 5.0
+        ) -> float:
+    """
+    Training loop for one epoch
+    Args:
+        data: DataLoader providing the training data
+        optimizer: Optimizer to update model parameters,
+            can be either a standard PyTorch optimizer or a NonMonotonicAvSGD wrapper
+        criterion: Loss function
+        model: The model to be trained
+        clip: Gradient clipping value
+    Returns:
+        Average loss per token for the epoch
+    """
     model.train()
     loss_array = []
     number_of_tokens = []
@@ -28,7 +46,22 @@ def train_loop(data, optimizer, criterion, model, clip=5):
         
     return sum(loss_array)/sum(number_of_tokens)
 
-def eval_loop(data, eval_criterion, model):
+
+def eval_loop(
+        data: DataLoader,
+        eval_criterion: torch.nn.modules.loss._Loss,
+        model: torch.nn.Module
+        ) -> Tuple[float, float]:
+    """
+    Evaluate the model on the given data.
+    Args:
+        data: DataLoader providing evaluation samples.
+        eval_criterion: Loss function for evaluation.
+        model: The model to evaluate.
+    Returns:
+        ppl: Perplexity of the model on the evaluation data.
+        loss_to_return: Average loss per token on the evaluation data.
+    """
     model.eval()
     loss_to_return = []
     loss_array = []
@@ -45,13 +78,42 @@ def eval_loop(data, eval_criterion, model):
     loss_to_return = sum(loss_array) / sum(number_of_tokens)
     return ppl, loss_to_return
 
-def evaluate_config(lang, train_dataset, dev_dataset, criterion_train, criterion_eval, config) -> tuple[torch.nn.Module, float]:
+def evaluate_config(
+        lang: Lang,
+        train_dataset: PennTreeBank,
+        dev_dataset: PennTreeBank,
+        criterion_train: torch.nn.modules.loss._Loss,
+        criterion_eval: torch.nn.modules.loss._Loss,
+        config: Dict[str, Dict[str, Any]]
+        ) -> Tuple[torch.nn.Module, float]:
+    """
+    Evaluate a given hyperparameter configuration by training a model and computing its PPL on the dev set.
+    Args:
+        lang: Language object containing vocabulary and other language-specific info.
+        train_dataset: Training dataset.
+        dev_dataset: Development/validation dataset.
+        criterion_train: Loss function for training.
+        criterion_eval: Loss function for evaluation.
+        config: Hyperparameter configuration to evaluate.
+    Returns:
+        best_model: The trained model.
+        best_ppl: The perplexity of the model on the dev set.
+        """
     clip = 5 # Clip the gradient
-    model = build_model(lang, config)
+    model = nn_model_factory(lang, config)
     model.apply(init_weights)
-    optimizer = build_optimizer(config, model)
-    train_loader = DataLoader(train_dataset, batch_size=config['tunable']['batch_size'], collate_fn=partial(collate_fn, pad_token=lang.word2id["<pad>"]),  shuffle=True)
-    dev_loader = DataLoader(dev_dataset, batch_size=2*config['tunable']['batch_size'], collate_fn=partial(collate_fn, pad_token=lang.word2id["<pad>"]))
+    optimizer = optimizer_factory(config, model)
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=config['tunable']['batch_size'],
+        collate_fn=partial(collate_fn, pad_token=lang.word2id["<pad>"]), 
+        shuffle=True
+        )
+    dev_loader = DataLoader(
+        dev_dataset,
+        batch_size=2*config['tunable']['batch_size'],
+        collate_fn=partial(collate_fn, pad_token=lang.word2id["<pad>"])
+        )
     losses_train = []
     losses_dev = []
     sampled_epochs = []
@@ -103,19 +165,35 @@ def evaluate_config(lang, train_dataset, dev_dataset, criterion_train, criterion
     print(f"Best PPL: {best_ppl:.2f}")
     return best_model, best_ppl
 
-def config_to_key(config: dict[str, dict[str, Any]]) -> tuple:
-    """Convert config dict to a hashable tuple for caching"""
-    return tuple(sorted(config['tunable'].items()))
 
 def hill_climbing_hyperparameter_search(
-        lang,
-        train_dataset,
-        dev_dataset,
-        criterion_train,
-        criterion_eval,
-        initial_config: dict,
-        hyperparams: dict[str, dict[str, list]]
-        ) -> tuple[torch.nn.Module, dict, float, list[dict]]:
+        lang: Lang,
+        train_dataset: PennTreeBank,
+        dev_dataset: PennTreeBank,
+        criterion_train: torch.nn.modules.loss._Loss,
+        criterion_eval: torch.nn.modules.loss._Loss,
+        initial_config: Dict[str, Dict[str, Any]],
+        hyperparams: Dict[str, Dict[str, List[Union[int, float, str]]]]
+        ) -> Tuple[torch.nn.Module, Dict[str, Dict[str, Any]], float, List[Dict[str, Dict[str, Any]]]]:
+    """
+    Perform steepest hill climbing hyperparameter search. Given an initial configuration, iteratively explore
+    neighboring configurations by changing one hyperparameter at a time. If a neighboring configuration
+    yields a significantly better perplexity (PPL), move to that configuration and repeat the process until
+    no further improvements can be found or a maximum number of iterations is reached.
+    Args:
+        lang: Language object containing vocabulary and other language-specific info.
+        train_dataset: Training dataset.
+        dev_dataset: Development/validation dataset.
+        criterion_train: Loss function for training.
+        criterion_eval: Loss function for evaluation.
+        initial_config: Initial hyperparameter configuration.
+        hyperparams: Dictionary defining tunable hyperparameters and their possible values.
+    Returns:
+        best_model: The model trained with the best hyperparameter configuration found.
+        best_config: The best hyperparameter configuration found.
+        best_ppl: The perplexity of the best configuration on the dev set.
+        steps: A log of all configurations evaluated and their PPLs.
+    """
     config_cache = {}
     current_config = initial_config
     steps = []
@@ -127,14 +205,27 @@ def hill_climbing_hyperparameter_search(
     }
     steps.append(log_matrix)
 
-    def get_or_evaluate_config(config) -> tuple[torch.nn.Module, float]:
-        """Get PPL from cache or evaluate if not cached"""
+    def get_or_evaluate_config(config: Dict[str, Dict[str, Any]]) -> tuple[torch.nn.Module, float]:
+        """
+        Get PPL from cache or evaluate if not cached
+        Args:
+            config: Hyperparameter configuration to evaluate.
+        Returns:
+            model: The trained model for the configuration.
+            ppl: The perplexity of the model on the dev set."""
         key = config_to_key(config)
         if key in config_cache:
             print(f"  Using cached result: PPL = {config_cache[key]:.2f}")
             return torch.nn.Identity(), config_cache[key]
         else:
-            model, ppl = evaluate_config(lang, train_dataset, dev_dataset, criterion_train, criterion_eval, config)
+            model, ppl = evaluate_config(
+                lang,
+                train_dataset,
+                dev_dataset,
+                criterion_train,
+                criterion_eval,
+                config
+            )
             config_cache[key] = ppl
             print(f"  Computed PPL = {ppl:.2f} (cached)")
             return model, ppl

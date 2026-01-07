@@ -1,4 +1,4 @@
-from typing import Dict
+from typing import Any, Dict, List, Tuple, Union
 
 import torch
 from torch.utils.data import DataLoader
@@ -9,7 +9,22 @@ from utils import compute_slot_f1
 from conll import evaluate as conll_evaluate
 
 
-def evaluate(model: JointBERT, loader: DataLoader, id2slot, id2intent, device: str = 'cuda:0') -> Dict[str, float]:
+def evaluate(
+        model: JointBERT,
+        loader: DataLoader,
+        id2slot: Dict[int, str],
+        device: str = 'cuda:0'
+        ) -> Dict[str, float]:
+    """
+    Evaluate the model on the given DataLoader.
+    Args:
+        model (JointBERT): The joint BERT model.
+        loader (DataLoader): DataLoader for the evaluation dataset.
+        id2slot (Dict[int, str]): Mapping from slot IDs to slot labels.
+        device (str): Device to run the evaluation on.
+    Returns:
+        Dict[str, float]: A dictionary containing intent accuracy and slot F1 score.
+    """
     model.eval()
     n, correct_intent = 0, 0
     all_ref, all_hyp = [], []
@@ -23,7 +38,7 @@ def evaluate(model: JointBERT, loader: DataLoader, id2slot, id2intent, device: s
             slot_labels = batch["slot_labels"].to(device)
             word_ids = batch["word_ids"].to(device)
 
-            loss, intent_logits, slot_logits = model(
+            _, intent_logits, slot_logits = model(
                 input_ids=input_ids,
                 attention_mask=attention_mask,
                 token_type_ids=token_type_ids,
@@ -47,9 +62,31 @@ def evaluate(model: JointBERT, loader: DataLoader, id2slot, id2intent, device: s
     intent_acc = correct_intent / max(1, n)
     return {"intent_acc": intent_acc, "slot_f1": slot_f1}
 
-def eval_loop(model: JointBERT, train_loader: DataLoader, dev_loader: DataLoader, optimizer, scheduler, id2slot, id2intent, device, EPOCHS):
-    best_dev_slot_f1 = -1.0
-    best_dev_intent_acc = -1.0
+def eval_loop(
+        model: JointBERT,
+        train_loader: DataLoader,
+        dev_loader: DataLoader,
+        optimizer: torch.optim.Optimizer,
+        scheduler: torch.optim.lr_scheduler._LRScheduler,
+        id2slot: Dict[int, str],
+        device: str,
+        EPOCHS: int
+        ) -> JointBERT:
+    """
+    Training loop with evaluation on dev set.
+    Args:
+        model (JointBERT): The joint BERT model.
+        train_loader (DataLoader): DataLoader for the training dataset.
+        dev_loader (DataLoader): DataLoader for the development dataset.
+        optimizer (torch.optim.Optimizer): Optimizer for training.
+        scheduler (torch.optim.lr_scheduler._LRScheduler): Learning rate scheduler.
+        id2slot (Dict[int, str]): Mapping from slot IDs to slot labels.
+        id2intent (Dict[int, str]): Mapping from intent IDs to intent labels.
+        device (str): Device to run the training on.
+        EPOCHS (int): Number of training epochs.
+    Returns:
+        JointBERT: The trained model with the best dev performance.
+    """
     best_dev_score = -1.0
     best_state = None
 
@@ -73,7 +110,7 @@ def eval_loop(model: JointBERT, train_loader: DataLoader, dev_loader: DataLoader
             running_loss += loss.item()
 
         # Eval
-        dev_metrics = evaluate(model, dev_loader, id2slot, id2intent)
+        dev_metrics = evaluate(model, dev_loader, id2slot)
         print(f"Epoch {epoch:02d} | train_loss={running_loss/len(train_loader):.4f} | "
             f"dev_intent_acc={dev_metrics['intent_acc']*100:.2f}% | dev_slot_f1={dev_metrics['slot_f1']*100:.2f}%")
         
@@ -91,8 +128,32 @@ def eval_loop(model: JointBERT, train_loader: DataLoader, dev_loader: DataLoader
     return model
 
 def train_loop(
-    model, train_loader, dev_loader, optimizer, scheduler, device, EPOCHS, id2slot, id2intent, train_log=[]
-):
+    model: JointBERT,
+    train_loader: DataLoader,
+    dev_loader: DataLoader,
+    optimizer: torch.optim.Optimizer,
+    scheduler: torch.optim.lr_scheduler.LRScheduler,
+    device: str,
+    EPOCHS: int,
+    id2slot: Dict[int, str],
+    train_log: List[Dict[str, Union[float, int]]] = []
+) -> Tuple[Dict[str, Any] | None, List[Dict[str, Union[float, int]]]]:
+    """
+    Training loop with evaluation on dev set, returning best model state and training log.
+    Args:
+        model (JointBERT): The joint BERT model.
+        train_loader (DataLoader): DataLoader for the training dataset.
+        dev_loader (DataLoader): DataLoader for the development dataset.
+        optimizer (torch.optim.Optimizer): Optimizer for training.
+        scheduler (torch.optim.lr_scheduler._LRScheduler): Learning rate scheduler.
+        device (str): Device to run the training on.
+        EPOCHS (int): Number of training epochs.
+        id2slot (Dict[int, str]): Mapping from slot IDs to slot labels.
+        id2intent (Dict[int, str]): Mapping from intent IDs to intent labels.
+        train_log (List[Dict], optional): List to store training logs. Defaults to [].
+    Returns:
+        Tuple[Dict, List[Dict]]: Best model state and training log.
+    """
     best_dev_score = -1.0
     best_state = None
 
@@ -116,7 +177,7 @@ def train_loop(
             running_loss += loss.item()
 
         # Eval
-        dev_metrics = evaluate(model, dev_loader, id2slot, id2intent)
+        dev_metrics = evaluate(model, dev_loader, id2slot)
         print(f"Epoch {epoch:02d} | train_loss={running_loss/len(train_loader):.4f} | "
               f"dev_intent_acc={dev_metrics['intent_acc']*100:.2f}% | dev_slot_f1={dev_metrics['slot_f1']*100:.2f}%")
         

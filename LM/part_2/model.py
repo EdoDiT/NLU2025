@@ -1,11 +1,27 @@
-# Add the class of your model only
-# Here is where you define the architecture of your model using pytorch
 import torch
 import torch.nn as nn
 
 class LM_RNN(nn.Module):
-    def __init__(self, emb_size, hidden_size, output_size, pad_index=0, out_dropout=0.0,
-                 emb_dropout=0.0, n_layers=1):
+    def __init__(self,
+                 emb_size: int,
+                 hidden_size: int, 
+                 output_size: int,
+                 pad_index: int = 0,
+                 out_dropout: float = 0.0,
+                 emb_dropout: float = 0.0,
+                 n_layers: int = 1
+                 ) -> None:
+        """
+        A simple RNN based language model
+        Args:
+            emb_size (int): Size of the token embeddings
+            hidden_size (int): Size of the RNN hidden layer
+            output_size (int): Size of the output layer (vocabulary size)
+            pad_index (int, optional): Index of the padding token. Defaults to 0.
+            out_dropout (float, optional): Dropout rate after RNN layer. Defaults to 0.0.
+            emb_dropout (float, optional): Dropout rate after embedding layer. Defaults to 0.0.
+            n_layers (int, optional): Number of RNN layers. Defaults to 1.
+        """
         super(LM_RNN, self).__init__()
         # Token ids to vectors, we will better see this in the next lab 
         self.embedding = nn.Embedding(output_size, emb_size, padding_idx=pad_index)
@@ -16,7 +32,16 @@ class LM_RNN(nn.Module):
         # Linear layer to project the hidden layer to our output space 
         self.output = nn.Linear(hidden_size, output_size)
         
-    def forward(self, input_sequence):
+    def forward(self,
+                input_sequence: torch.Tensor
+                ) -> torch.Tensor:
+        """
+        Given the input batch, it encodes it and returns the output logits
+        Args:
+            input_sequence (torch.Tensor): Tensor of shape (batch_size, seq_length)
+                containing token ids
+        Returns:
+            torch.Tensor: Output logits of shape (batch_size, output_size, seq_length)"""
         emb = self.embedding(input_sequence)
         emb = self.emb_dropout(emb)
         rnn_out, _  = self.rnn(emb)
@@ -25,9 +50,34 @@ class LM_RNN(nn.Module):
         return output
     
 class LM_LSTM(nn.Module):
-    def __init__(self, emb_size, hidden_size, output_size, pad_index=0, 
-                 emb_dropout=0.0, out_dropout=0.0, n_layers=1, 
-                 weight_tying=False, variational_dropout=False, var_dropout_rate=0.0):
+    def __init__(
+            self,
+            emb_size: int,
+            hidden_size: int,
+            output_size: int,
+            pad_index: int = 0, 
+            emb_dropout: float = 0.0,
+            out_dropout: float = 0.0,
+            n_layers: int = 1, 
+            weight_tying: bool = False,
+            variational_dropout: bool = False,
+            var_dropout_rate: float = 0.0
+            )-> None:
+        """
+        An LSTM based language model with optional weight tying and variational dropout
+        Args:
+            emb_size (int): Size of the token embeddings
+            hidden_size (int): Size of the LSTM hidden layer
+            output_size (int): Size of the output layer (vocabulary size)
+            pad_index (int, optional): Index of the padding token. Defaults to 0.
+            emb_dropout (float, optional): Dropout rate after embedding layer. Defaults to 0.0.
+            out_dropout (float, optional): Dropout rate after LSTM layer. Defaults to 0.0.
+            n_layers (int, optional): Number of LSTM layers. Defaults to 1.
+            weight_tying (bool, optional): Whether to tie weights between embedding and output layers.
+                Defaults to False.
+            variational_dropout (bool, optional): Whether to apply variational dropout. Defaults to False.
+            var_dropout_rate (float, optional): Dropout rate for variational dropout. Defaults to 0.0.
+        """
         super(LM_LSTM, self).__init__()
         
         self.embedding = nn.Embedding(output_size, emb_size, padding_idx=pad_index)
@@ -51,8 +101,13 @@ class LM_LSTM(nn.Module):
                 raise ValueError("For weight tying, embedding size must equal hidden size")
             self.output.weight = self.embedding.weight
             
-    def apply_variational_dropout(self, x):
-        """Apply variational dropout - same mask across time steps"""
+    def apply_variational_dropout(self, x: torch.Tensor) -> torch.Tensor:
+        """
+        Apply variational dropout - same mask across time steps
+        Args:
+            x (torch.Tensor): Input tensor of shape (batch_size, seq_length, hidden_size)
+        Returns:
+            torch.Tensor: Tensor after applying variational dropout"""
         if not self.training or not self.variational_dropout:
             return x
         
@@ -63,7 +118,16 @@ class LM_LSTM(nn.Module):
         
         return x * self.var_dropout_mask
         
-    def forward(self, input_sequence):
+    def forward(self, input_sequence: torch.Tensor) -> torch.Tensor:
+        """
+        Given the input batch, it encodes it, applies variational dropout if enabled,
+        and returns the output logits
+        Args:
+            input_sequence (torch.Tensor): Tensor of shape (batch_size, seq_length)
+                containing token ids
+        Returns:
+            torch.Tensor: Output logits of shape (batch_size, output_size, seq_length)
+        """
         emb = self.embedding(input_sequence)
         emb = self.emb_dropout(emb)
         
@@ -78,5 +142,5 @@ class LM_LSTM(nn.Module):
         return output
     
     def reset_variational_mask(self):
-        """Reset variational dropout mask - call this between epochs"""
+        """Reset variational dropout mask - to be called between epochs"""
         self.var_dropout_mask = None

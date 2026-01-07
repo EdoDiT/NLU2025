@@ -2,15 +2,36 @@ import copy
 import numpy as np
 import torch
 from tqdm import tqdm
-from model import ModelIAS_Modified
 from conll import evaluate
-from typing import Any
+from typing import Any, Dict, List, Tuple
 from sklearn.metrics import classification_report
 from torch.utils.data import DataLoader
+from torch.utils.data import Dataset
 import torch.nn as nn
-from utils import DEVICE, PAD_TOKEN, build_model, build_optimizer, collate_fn, init_weights
 
-def train_loop(data, optimizer, criterion_slots, criterion_intents, model, clip=5):
+from utils import PAD_TOKEN, Lang, build_model_factory, optimizer_factory, collate_fn, config_to_key, init_weights
+
+
+def train_loop(
+        data: DataLoader,
+        optimizer: torch.optim.Optimizer,
+        criterion_slots: nn.Module,
+        criterion_intents: nn.Module,
+        model: nn.Module,
+        clip: float = 5
+        ) -> List[float]:
+    """
+    Train the model for one epoch over the data provided.
+    Returns the array of losses computed for each batch.
+    Args:
+        data: DataLoader providing the training data in batches
+        optimizer: Optimizer to use for updating the model parameters
+        criterion_slots: Loss function for slot filling
+        criterion_intents: Loss function for intent detection
+        model: The model to train
+        clip: Gradient clipping value to prevent exploding gradients
+    Returns:
+        List of loss values for each batch"""
     model.train()
     loss_array = []
     for sample in data:
@@ -27,7 +48,29 @@ def train_loop(data, optimizer, criterion_slots, criterion_intents, model, clip=
         optimizer.step() # Update the weights
     return loss_array
 
-def eval_loop(data, criterion_slots, criterion_intents, model, lang):
+
+def eval_loop(
+        data: DataLoader,
+        criterion_slots: nn.Module,
+        criterion_intents: nn.Module,
+        model: nn.Module,
+        lang: Lang
+        ) -> Tuple[Dict, Dict, List[float]]:
+    """
+    Evaluate the model on the provided data.
+    Returns the evaluation results for slots and intents along with the loss array.
+    Args:
+        data: DataLoader providing the evaluation data in batches
+        criterion_slots: Loss function for slot filling
+        criterion_intents: Loss function for intent detection
+        model: The model to evaluate
+        lang: Language object containing mappings for decoding
+    Returns:
+        Tuple containing:
+            - results: Dictionary with slot filling evaluation results
+            - report_intent: Dictionary with intent classification report
+            - loss_array: List of loss values for each batch
+    """
     model.eval()
     loss_array = []
     
@@ -80,10 +123,29 @@ def eval_loop(data, criterion_slots, criterion_intents, model, lang):
                                           zero_division=False, output_dict=True)
     return results, report_intent, loss_array
 
-def evaluate_config(train_dataset, dev_dataset, lang, config) -> tuple[nn.Module, float, float]:
-    """Run same config 5 times and average, each run is done with max 200 epochs with patience for early stopping.
-    Returns the best model found and f1 score along with intent accuracy"""
-    
+def evaluate_config(
+        train_dataset: Dataset,
+        dev_dataset: Dataset,
+        lang: Lang,
+        config: dict[str, dict[str, Any]]
+        ) -> tuple[nn.Module, float, float]:
+    """
+    Run same config 5 times and average, each run is done with max 200 epochs with
+    patience for early stopping.
+    Returns the best model found and f1 score along with intent accuracy
+    Evaluate a given hyperparameter configuration by training and validating the model.
+    Returns the best model, average slot F1 score, and average intent accuracy across multiple runs
+    Args:
+        train_dataset: Dataset for training
+        dev_dataset: Dataset for validation
+        lang: Language object containing mappings for decoding
+        config: Hyperparameter configuration dictionary
+    Returns:
+        Tuple containing:
+            - best_model: The best performing model across runs
+            - average_slot_f1: Average slot F1 score across runs
+            - average_intent_accuracy: Average intent accuracy across runs
+    """
     train_loader = DataLoader(train_dataset, batch_size=config['tunable']['batch_size'], collate_fn=collate_fn, shuffle=True)
     dev_loader = DataLoader(dev_dataset, batch_size=2*config['tunable']['batch_size'], collate_fn=collate_fn)
 
@@ -93,14 +155,13 @@ def evaluate_config(train_dataset, dev_dataset, lang, config) -> tuple[nn.Module
     slot_f1s, intent_acc = [], []
     best_model = nn.Identity()
     best_f1 = 0
-    best_intent_accuracy = 0
     
     for x in tqdm(range(0, runs)):
         # Create model using the config
-        model = build_model(lang, config)
+        model = build_model_factory(lang, config)
         model.apply(init_weights)
 
-        optimizer = build_optimizer(config, model)
+        optimizer = optimizer_factory(config, model)
         criterion_slots = nn.CrossEntropyLoss(ignore_index=PAD_TOKEN)
         criterion_intents = nn.CrossEntropyLoss()
         
@@ -149,18 +210,52 @@ def evaluate_config(train_dataset, dev_dataset, lang, config) -> tuple[nn.Module
     # Return best model, average F1 score and intent accuracy
     return best_model, float(slot_f1s.mean()), float(intent_acc.mean())
 
-def config_to_key(config: dict[str, dict[str, Any]]) -> tuple:
-    """Convert config dict to a hashable tuple for caching"""
-    return tuple(sorted(config['tunable'].items()))
 
-def hill_climbing_hyperparameter_search(train_dataset, dev_dataset, lang, initial_config: dict, hyperparams: dict[str, dict[str, list]]) -> tuple[nn.Module, dict, float, float, list[dict]]:
+def hill_climbing_hyperparameter_search(
+        train_dataset: Dataset,
+        dev_dataset: Dataset,
+        lang: Lang,
+        initial_config: Dict,
+        hyperparams: Dict[str, Dict[str, List]]
+        ) -> Tuple[nn.Module, Dict, float, float, List[Dict]]:
+    """
+    Perform steepest hill climbing hyperparameter search. Given an initial configuration, iteratively 
+    explore neighboring configurations by changing one hyperparameter at a time.
+    If a neighboring configuration yields a significantly better score((f1+intent accuracy)/2), move to 
+    that configuration and repeat the process until no further improvements can be found or a maximum 
+    number of iterations is reached.
+    Returns the best model, configuration, F1 score, intent accuracy, and search steps.
+    Args:
+        train_dataset: Dataset for training
+        dev_dataset: Dataset for validation
+        lang: Language object containing mappings for decoding
+        initial_config: Initial hyperparameter configuration dictionary
+        hyperparams: Hyperparameter search space dictionary
+    Returns:
+        Tuple containing:
+            - best_model: The best performing model found
+            - best_config: The best hyperparameter configuration found
+            - best_f1: Best slot F1 score achieved
+            - best_intent_accuracy: Best intent accuracy achieved
+            - steps: List of dictionaries logging each search step
+    """
     config_cache = {}
     current_config = initial_config
     steps = []
     i = 0
     
-    def get_or_evaluate_config(config) -> tuple[nn.Module, float, float]:
-        """Get F1 from cache or evaluate if not cached"""
+    def get_or_evaluate_config(
+            config: Dict[str, Dict[str, Any]]
+            ) -> Tuple[nn.Module, float, float]:
+        """Get F1 and intent accuracy from cache or evaluate if not cached
+        Args:
+            config: Hyperparameter configuration dictionary
+        Returns:
+            Tuple containing:
+                - model: The model evaluated or retrieved from cache
+                - f1: Slot F1 score
+                - intent_acc: Intent accuracy
+        """
         key = config_to_key(config)
         if key in config_cache:
             print(f"  Using cached result: F1 = {config_cache[key][0]:.3f}, Intent Acc = {config_cache[key][1]:.3f}")
@@ -168,7 +263,7 @@ def hill_climbing_hyperparameter_search(train_dataset, dev_dataset, lang, initia
         else:
             model, f1, intent_acc = evaluate_config(train_dataset, dev_dataset, lang, config)
             config_cache[key] = (f1, intent_acc)
-            print(f"  Computed F1 = {f1:.3f} (cached)")
+            print(f"  Computed F1 = {f1:.3f}, Intent Acc = {intent_acc:.3f} (cached)")
             return model, f1, intent_acc
 
     # Evaluate starting point
